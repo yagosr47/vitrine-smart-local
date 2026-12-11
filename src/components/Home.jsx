@@ -3,13 +3,16 @@ import { ArrowUpRight, CalendarDays, Check, Menu, MessageCircle, Package, X, Zap
 import { EMPRESAS, NICHOS } from '../data/empresas'
 import { buildWhatsAppUrl } from '../utils/helpers'
 
-const accents = ['#d4a017', '#dc2626', '#2563eb']
+const accents = { 'brooklyn-barber': '#d4a017', 'dani-lanches': '#dc2626', 'mundo-vet': '#2563eb' }
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [demoFilter, setDemoFilter] = useState('todos')
+  const empresasVisiveis = EMPRESAS.filter(e => demoFilter === 'todos' || NICHOS[e.nicho]?.tipo === demoFilter)
   return (
     <div className="min-h-dvh overflow-hidden bg-[#f7f7f5] text-gray-950">
-      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
+      <header className="sticky top-0 z-30 border-b border-gray-200/70 bg-[#f7f7f5]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
         <a href="/" className="flex items-center gap-2.5">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-gray-950 text-white"><Zap size={18} fill="white" /></span>
           <span className="font-display text-[17px] font-extrabold tracking-tight">vitrine<span className="text-emerald-600">.</span></span>
@@ -19,9 +22,10 @@ export default function Home() {
           <a href="#como-funciona" className="transition hover:text-black">Como funciona</a>
           <a href="/gerador" className="rounded-full bg-gray-950 px-5 py-2.5 text-white transition hover:bg-emerald-700">Criar demonstração <ArrowUpRight size={15} className="ml-1 inline" /></a>
         </nav>
-        <button onClick={() => setMenuOpen(!menuOpen)} className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm sm:hidden" aria-label="Abrir menu">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+        <button onClick={() => setMenuOpen(!menuOpen)} className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm sm:hidden" aria-label="Abrir menu" aria-expanded={menuOpen} aria-controls="mobile-nav">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+        </div>
       </header>
-      {menuOpen && <div className="absolute inset-x-4 top-[72px] z-20 rounded-2xl border border-gray-100 bg-white p-3 shadow-xl sm:hidden"><a onClick={() => setMenuOpen(false)} className="block rounded-xl p-3 font-semibold" href="#demonstracoes">Demonstrações</a><a onClick={() => setMenuOpen(false)} className="block rounded-xl p-3 font-semibold" href="#como-funciona">Como funciona</a><a className="mt-1 block rounded-xl bg-gray-950 p-3 text-center font-bold text-white" href="/gerador">Criar demonstração ↗</a></div>}
+      {menuOpen && <div id="mobile-nav" className="fixed inset-x-4 top-[68px] z-40 rounded-2xl border border-gray-100 bg-white p-3 shadow-xl sm:hidden"><a onClick={() => setMenuOpen(false)} className="block rounded-xl p-3 font-semibold" href="#demonstracoes">Demonstrações</a><a onClick={() => setMenuOpen(false)} className="block rounded-xl p-3 font-semibold" href="#como-funciona">Como funciona</a><a className="mt-1 block rounded-xl bg-gray-950 p-3 text-center font-bold text-white" href="/gerador">Criar demonstração ↗</a></div>}
 
       <main>
         <section className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
@@ -59,14 +63,20 @@ export default function Home() {
 
         <section id="demonstracoes" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end"><div><span className="text-[12px] font-extrabold uppercase tracking-[.17em] text-emerald-700">Veja na prática</span><h2 className="font-display mt-2 text-[32px] font-extrabold tracking-[-.04em] sm:text-[42px]">Feito para o seu tipo de negócio.</h2><p className="mt-2 text-[15px] text-gray-500">Explore as vitrines prontas para usar e personalizar.</p></div><a href="/gerador" className="inline-flex items-center gap-2 text-[14px] font-bold text-emerald-700 hover:text-emerald-900">Criar uma demonstração <ArrowUpRight size={16}/></a></div>
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar demonstrações">
+              {[{id:'todos', label:'Todos os modelos'}, {id:'agendamento', label:'Agendamento'}, {id:'cardapio', label:'Catálogo e pedidos'}].map(filter => <button key={filter.id} type="button" onClick={() => setDemoFilter(filter.id)} aria-pressed={demoFilter === filter.id} className={`rounded-full px-4 py-2 text-[12px] font-bold transition ${demoFilter === filter.id ? 'bg-gray-950 text-white shadow-sm' : 'border border-gray-200 bg-white text-gray-600 hover:border-gray-400 hover:text-gray-950'}`}>{filter.label}</button>)}
+            </div>
+            <p className="text-[12px] font-medium text-gray-400">{empresasVisiveis.length} {empresasVisiveis.length === 1 ? 'modelo disponível' : 'modelos disponíveis'}</p>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {EMPRESAS.map((e,i)=>{
+            {empresasVisiveis.map(e=>{
               const itemCount=e.categorias.reduce((n,c)=>n+c.itens.length,0)
               const demoUrl = `${window.location.origin}/?empresa=${encodeURIComponent(e.slug)}`
               const businessType = NICHOS[e.nicho].tipo === 'agendamento' ? 'agendar serviços online' : 'consultar o cardápio e fazer pedidos'
               const shareMessage = `Oi! Preparei uma demonstração da vitrine digital da ${e.nome}. ✨\n\nSeus clientes podem ${businessType} e concluir o atendimento pelo WhatsApp. Veja como funciona:\n${demoUrl}\n\nQuer uma versão personalizada para o seu negócio?`
               return <article key={e.slug} className="group relative overflow-hidden rounded-[1.7rem] border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_24px_50px_-25px_rgba(0,0,0,.25)] sm:p-6">
-                <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full opacity-[.11] blur-2xl transition group-hover:opacity-25" style={{background:accents[i]}}/>
+                <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full opacity-[.11] blur-2xl transition group-hover:opacity-25" style={{background:accents[e.slug] || '#10b981'}}/>
                 <div className="relative -mx-5 -mt-5 mb-5 h-44 overflow-hidden sm:-mx-6 sm:-mt-6">
                   <img src={e.heroImage} alt={`Exemplo profissional para ${e.nome}`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-black/10" />

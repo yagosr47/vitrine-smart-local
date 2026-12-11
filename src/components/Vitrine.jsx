@@ -52,6 +52,7 @@ export default function Vitrine({ empresa }) {
   // agendamento
   const selItems = selected.map(id => byId[id]).filter(Boolean)
   const totalAg = selItems.reduce((s, i) => s + Number(i.preco || 0), 0)
+  const bookingStep = selected.length === 0 ? 0 : !horario ? 1 : 2
   const ocupados = useMemo(() => new Set(bookedSlots(empresa.slug, data)), [empresa.slug, data])
 
   // cardápio
@@ -156,22 +157,40 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
             </div>
           </div>
           <div className="mt-5 flex flex-wrap gap-2 text-[12.5px]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur"><MapPin size={13} /> {empresa.endereco}</span>
+            {empresa.demo ? <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur"><MapPin size={13} /> {empresa.endereco}</span> : <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(empresa.endereco)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur transition hover:bg-white/20"><MapPin size={13} /> {empresa.endereco}</a>}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur"><Clock size={13} /> {empresa.horarioFuncionamento}</span>
             {empresa.tempoEntrega && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur"><Bike size={13} /> {empresa.tempoEntrega}</span>}
           </div>
-          <a href={`https://wa.me/${onlyDigits(empresa.whatsapp).startsWith('55') ? onlyDigits(empresa.whatsapp) : `55${onlyDigits(empresa.whatsapp)}`}`} target="_blank" rel="noreferrer"
-             className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 text-[14px] font-bold text-white shadow-lg active:scale-95 transition">
-            <MessageCircle size={18} /> Falar no WhatsApp
-          </a>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <a href={isAgendamento ? '#booking-services' : '#menu-categories'} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-extrabold text-gray-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-gray-100 active:scale-95">
+              {isAgendamento ? <CalendarDays size={17}/> : <ShoppingBag size={17}/>} {isAgendamento ? 'Agendar horário' : 'Ver cardápio'} <ChevronRight size={15}/>
+            </a>
+            <a href={`https://wa.me/${onlyDigits(empresa.whatsapp).startsWith('55') ? onlyDigits(empresa.whatsapp) : `55${onlyDigits(empresa.whatsapp)}`}`} target="_blank" rel="noreferrer"
+               className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-[13px] font-bold text-white backdrop-blur transition hover:bg-white/20 active:scale-95">
+              <MessageCircle size={17} /> Falar no WhatsApp
+            </a>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-2xl px-4">
         {isAgendamento ? (
           <>
+            {/* Progresso do agendamento */}
+            <ol aria-label="Etapas do agendamento" className="mt-5 flex items-center rounded-2xl border border-gray-100 bg-white px-3 py-3 shadow-sm sm:px-5">
+              {[{ label: 'Serviços' }, { label: 'Data e horário' }, { label: 'Seus dados' }].map((step, index) => (
+                <li key={step.label} aria-current={bookingStep === index ? 'step' : undefined} className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-extrabold transition ${index < bookingStep ? 'bg-emerald-600 text-white' : index === bookingStep ? 'bg-gray-950 text-white' : 'bg-gray-100 text-gray-400'}`}>
+                    {index < bookingStep ? <Check size={14} strokeWidth={3} /> : index + 1}
+                  </span>
+                  <span className={`truncate text-[10px] font-bold sm:text-[12px] ${index === bookingStep ? 'text-gray-950' : 'text-gray-400'}`}>{step.label}</span>
+                  {index < 2 && <span className="mx-1 h-px min-w-2 flex-1 bg-gray-200 sm:mx-2" />}
+                </li>
+              ))}
+            </ol>
+
             {/* ── AGENDAMENTO ── */}
-            <section className="animate-rise pt-6">
+            <section id="booking-services" className="animate-rise scroll-mt-24 pt-6">
               <h2 className="font-display flex items-center gap-2 text-lg font-bold"><Sparkles size={19} style={{ color: brand }} /> Escolha os serviços</h2>
               <p className="mt-1 text-[13.5px] text-gray-500">Toque para selecionar um ou mais serviços.</p>
 
@@ -199,6 +218,15 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
                   </div>
                 </div>
               ))}
+              {selItems.length > 0 && (
+                <div className="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div><p className="text-[13px] font-extrabold">Resumo da seleção</p><p className="mt-0.5 text-[11px] text-gray-500">{selItems.length} {selItems.length === 1 ? 'serviço escolhido' : 'serviços escolhidos'}</p></div>
+                    <span className="shrink-0 text-[15px] font-extrabold" style={{ color: brand }}>{BRL(totalAg)}</span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-1.5">{selItems.map(item => <span key={item.id} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-gray-600">{item.nome}</span>)}</div>
+                </div>
+              )}
             </section>
 
             <section className="mt-8 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
@@ -218,6 +246,7 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
                   )
                 })}
               </div>
+              {(empresa.horarios || []).length > 0 && !(empresa.horarios || []).some(h => !ocupados.has(h) && !disabledSlots.has(h)) && <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2.5 text-[12px] font-semibold text-amber-800">Todos os horários desta data estão ocupados. Escolha outra data para continuar.</p>}
               {horario && <p className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-emerald-600"><CheckCheck size={15} /> {formatDateBR(data)} às {horario} selecionado</p>}
             </section>
 
@@ -242,7 +271,7 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
         ) : (
           <>
             {/* ── CARDÁPIO ── */}
-            <div className="sticky top-0 z-20 -mx-4 mt-0 bg-[#fafafa]/90 px-4 pb-2 pt-4 backdrop-blur">
+            <div id="menu-categories" className="sticky top-0 z-20 -mx-4 mt-0 scroll-mt-20 bg-[#fafafa]/90 px-4 pb-2 pt-4 backdrop-blur">
               <div className="no-scrollbar flex gap-2 overflow-x-auto">
                 {empresa.categorias.map(c => (
                   <button key={c.nome} onClick={() => { setCatAtiva(c.nome); document.getElementById(`cat-${c.nome}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
