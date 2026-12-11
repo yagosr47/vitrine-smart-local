@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Check, Copy, Link2, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Check, Copy, Link2, MessageCircle, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
 import { NICHOS } from '../data/empresas'
-import { encodeDemo, BRL, maskPhone, onlyDigits } from '../utils/helpers'
+import { encodeDemo, BRL, buildWhatsAppUrl, maskPhone, onlyDigits } from '../utils/helpers'
 
 const OPTIONS = [
   { id:'barbearia', name:'Barbearia', emoji:'✂️', desc:'Cortes e horários' },
@@ -53,6 +53,15 @@ export default function Generator() {
     catch { const el = document.getElementById('generated-link'); el?.select(); document.execCommand('copy'); setCopied(true) }
   }
 
+  function sendDemoInWhatsApp() {
+    if (!link) return
+    const generated = new URL(link)
+    const demoLink = `${window.location.origin}${generated.pathname}${generated.search}`
+    const action = agendamento ? 'agendar serviços online' : 'ver o catálogo e fazer pedidos'
+    const message = `Oi! Preparei uma demonstração personalizada da vitrine digital da ${nome.trim()}. ✨\n\nSeus clientes podem ${action} e concluir o atendimento pelo WhatsApp. Veja como funciona:\n${demoLink}\n\nSe gostar, posso ajudar a personalizar para o seu negócio!`
+    window.open(buildWhatsAppUrl(whatsapp, message), '_blank', 'noopener,noreferrer')
+  }
+
   return <div className="min-h-dvh bg-[#f7f7f5]">
     <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5 sm:px-8"><a href="/" className="flex items-center gap-2 text-[14px] font-bold text-gray-600 hover:text-black"><ArrowLeft size={17}/> Voltar</a><a href="/" className="font-display text-[16px] font-extrabold">vitrine<span className="text-emerald-600">.</span></a><span className="w-16"/></header>
     <main className="mx-auto max-w-5xl px-5 pb-16 pt-5 sm:px-8 sm:pt-10">
@@ -70,7 +79,7 @@ export default function Generator() {
         </div>
         <button type="submit" disabled={!nome.trim()||onlyDigits(whatsapp).length<10||!items.some(i=>i.nome.trim())} className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-950 py-4 text-[15px] font-extrabold text-white shadow-xl shadow-gray-900/15 transition hover:bg-emerald-700 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-40"><Sparkles size={18}/> Gerar Link de Demonstração <ArrowUpRight size={17}/></button>
       </form>
-      {link && <section className="animate-rise mx-auto mt-5 max-w-2xl rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-5 sm:p-6"><div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white"><Check size={19}/></span><div className="min-w-0 flex-1"><h2 className="font-display text-[16px] font-extrabold">Sua demonstração está pronta!</h2><p className="mt-1 text-[13px] leading-5 text-emerald-900/70">Link gerado sem banco de dados. Compartilhe com o cliente pelo WhatsApp.</p></div></div><div className="mt-4 flex gap-2"><input id="generated-link" readOnly value={link} className="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-3 text-[12px] font-medium text-gray-600 outline-none"/><button type="button" onClick={copyLink} className="flex shrink-0 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-[13px] font-bold text-white active:scale-95">{copied?<Check size={16}/>:<Copy size={16}/>}<span className="hidden sm:inline">{copied?'Copiado!':'Copiar'}</span></button></div><a href={link} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-emerald-800 hover:underline"><Link2 size={15}/> Abrir demonstração <ArrowUpRight size={14}/></a><p className="mt-3 text-[11px] text-emerald-900/55">Inclui {items.filter(i=>i.nome.trim()).length} itens · {NICHOS[nicho].label} · Preços: {items.filter(i=>i.nome.trim()).map(i=>BRL(i.preco)).join(', ')}</p></section>}
+      {link && <section className="animate-rise mx-auto mt-5 max-w-2xl rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-5 sm:p-6"><div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white"><Check size={19}/></span><div className="min-w-0 flex-1"><h2 className="font-display text-[16px] font-extrabold">Sua demonstração está pronta!</h2><p className="mt-1 text-[13px] leading-5 text-emerald-900/70">Link gerado sem banco de dados. Compartilhe com o cliente pelo WhatsApp.</p></div></div><div className="mt-4 flex gap-2"><input id="generated-link" readOnly value={link} className="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-3 text-[12px] font-medium text-gray-600 outline-none"/><button type="button" onClick={copyLink} className="flex shrink-0 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-[13px] font-bold text-white active:scale-95">{copied?<Check size={16}/>:<Copy size={16}/>}<span className="hidden sm:inline">{copied?'Copiado!':'Copiar'}</span></button></div><a href={link} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-emerald-800 hover:underline"><Link2 size={15}/> Abrir demonstração <ArrowUpRight size={14}/></a><button type="button" onClick={sendDemoInWhatsApp} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25d366] px-4 py-3.5 text-[14px] font-extrabold text-white shadow-md shadow-emerald-600/15 transition hover:bg-[#20bd5a] active:scale-[.99]"><MessageCircle size={18}/> Enviar Demonstração no WhatsApp</button><p className="mt-3 text-[11px] text-emerald-900/55">Inclui {items.filter(i=>i.nome.trim()).length} itens · {NICHOS[nicho].label} · Preços: {items.filter(i=>i.nome.trim()).map(i=>BRL(i.preco)).join(', ')}</p></section>}
       <p className="mx-auto mt-6 max-w-lg text-center text-[11px] leading-5 text-gray-400">O conteúdo da demonstração fica inteiramente na URL codificada em Base64. Não armazena informações em servidor externo.</p>
     </main>
   </div>
