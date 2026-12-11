@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Menu, MessageCircle, Package, PawPrint, Scissors, Sparkles, UtensilsCrossed, X, Zap } from 'lucide-react'
+import { EMPRESAS, NICHOS } from '../data/empresas'
+
+const iconMap = { barbearia: Scissors, lanchonete: UtensilsCrossed, petshop: PawPrint, estetica: Sparkles, loja: Package }
+const accents = ['#d4a017', '#dc2626', '#2563eb']
+
+export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  return (
+    <div className="min-h-dvh overflow-hidden bg-[#f7f7f5] text-gray-950">
+      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
+        <a href="/" className="flex items-center gap-2.5">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gray-950 text-white"><Zap size={18} fill="white" /></span>
+          <span className="font-display text-[17px] font-extrabold tracking-tight">vitrine<span className="text-emerald-600">.</span></span>
+        </a>
+        <nav className="hidden items-center gap-8 text-sm font-semibold text-gray-600 sm:flex">
+          <a href="#demonstracoes" className="transition hover:text-black">Demonstrações</a>
+          <a href="#como-funciona" className="transition hover:text-black">Como funciona</a>
+          <a href="/gerador" className="rounded-full bg-gray-950 px-5 py-2.5 text-white transition hover:bg-emerald-700">Criar demonstração <ArrowUpRight size={15} className="ml-1 inline" /></a>
+        </nav>
+        <button onClick={() => setMenuOpen(!menuOpen)} className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm sm:hidden" aria-label="Abrir menu">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+      </header>
+      {menuOpen && <div className="absolute inset-x-4 top-[72px] z-20 rounded-2xl border border-gray-100 bg-white p-3 shadow-xl sm:hidden"><a onClick={() => setMenuOpen(false)} className="block rounded-xl p-3 font-semibold" href="#demonstracoes">Demonstrações</a><a onClick={() => setMenuOpen(false)} className="block rounded-xl p-3 font-semibold" href="#como-funciona">Como funciona</a><a className="mt-1 block rounded-xl bg-gray-950 p-3 text-center font-bold text-white" href="/gerador">Criar demonstração ↗</a></div>}
+
+      <main>
+        <section className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
+          <div className="animate-rise relative z-10">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-[12px] font-bold text-emerald-800"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" /> Vitrine digital, venda no WhatsApp</div>
+            <h1 className="font-display max-w-xl text-[42px] font-extrabold leading-[1.08] tracking-[-.055em] sm:text-6xl lg:text-[68px]">Seu negócio, <span className="text-emerald-600">sempre aberto.</span></h1>
+            <p className="mt-5 max-w-lg text-[16px] leading-7 text-gray-600 sm:text-[18px]">Agendamentos e pedidos online que chegam prontos no WhatsApp. Sem app, sem complicação. Uma vitrine feita para o seu negócio local.</p>
+            <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row">
+              <a href="#demonstracoes" className="inline-flex items-center justify-center gap-2 rounded-full bg-gray-950 px-6 py-3.5 text-[14px] font-bold text-white shadow-xl shadow-gray-900/15 transition hover:-translate-y-0.5 hover:bg-emerald-700">Explorar demonstrações <ArrowUpRight size={17} /></a>
+              <a href="/gerador" className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-6 py-3.5 text-[14px] font-bold transition hover:border-gray-400">Gerador rápido <Zap size={16} /></a>
+            </div>
+            <div className="mt-8 flex items-center gap-3 text-[13px] font-medium text-gray-500"><div className="flex -space-x-2"><span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#f7f7f5] bg-amber-100 text-sm">✂️</span><span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#f7f7f5] bg-red-100 text-sm">🍔</span><span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#f7f7f5] bg-blue-100 text-sm">🐾</span></div><span>Pronto para qualquer tipo de negócio</span></div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[490px] animate-rise lg:ml-auto" style={{ animationDelay: '100ms' }}>
+            <div className="absolute -right-10 -top-8 h-48 w-48 rounded-full bg-emerald-200/50 blur-3xl" />
+            <div className="absolute -bottom-12 -left-10 h-52 w-52 rounded-full bg-amber-100 blur-3xl" />
+            <div className="relative rounded-[2rem] border border-white/70 bg-white/75 p-3 shadow-[0_30px_100px_-35px_rgba(10,45,30,.28)] backdrop-blur-xl sm:p-4">
+              <div className="overflow-hidden rounded-[1.5rem] bg-[#111214] text-white">
+                <div className="flex items-center justify-between px-5 py-4"><div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-400 text-sm font-black text-black">B</span><span><b className="block text-[13px]">Brooklyn Barber</b><small className="text-[10px] text-white/55">Sua próxima visita começa aqui</small></span></div><span className="rounded-full bg-emerald-400/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300">ABERTO</span></div>
+                <div className="mx-4 rounded-2xl bg-gradient-to-br from-[#363026] via-[#171718] to-[#111214] p-4"><span className="text-[10px] font-bold uppercase tracking-[.19em] text-amber-400">Experiência premium</span><p className="mt-1 font-display text-[21px] font-extrabold">Seu estilo. Sua hora.</p><p className="mt-1 text-[11px] text-white/55">Corte na régua, estilo no detalhe.</p><div className="mt-3 flex gap-2"><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px]">✦ Corte degradê</span><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px]">Barba terapia</span></div></div>
+                <div className="px-4 pb-4 pt-4"><div className="mb-2 flex items-center justify-between"><b className="text-[13px]">Escolha seu horário</b><span className="text-[10px] text-white/45">Quarta, 18 de junho</span></div><div className="grid grid-cols-4 gap-2">{['09:00','10:20','13:40','15:00','16:20','17:00','18:20','19:00'].map((h,i)=><span key={h} className={`rounded-lg py-2 text-center text-[10px] font-bold ${i===5?'bg-amber-400 text-black':'bg-white/8 text-white/75'}`}>{h}</span>)}</div><div className="mt-4 flex items-center justify-between rounded-xl bg-[#25d366] px-4 py-3 text-[12px] font-bold"><span className="flex items-center gap-2">Confirmar pelo WhatsApp</span><ArrowUpRight size={15} /></div></div>
+              </div>
+            </div>
+            <div className="animate-pop absolute -left-6 top-20 hidden items-center gap-2 rounded-2xl border border-white bg-white px-3 py-2.5 shadow-xl sm:flex"><span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-700"><MessageCircle size={16} /></span><span><b className="block text-[11px]">Novo agendamento!</b><small className="text-[10px] text-gray-500">Pedido pronto no WhatsApp</small></span></div>
+            <div className="animate-pop absolute -right-3 bottom-10 hidden items-center gap-2 rounded-2xl border border-white bg-white px-3 py-2.5 shadow-xl sm:flex"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-100 text-amber-700"><Check size={16} /></span><span><b className="block text-[11px]">Tudo confirmado</b><small className="text-[10px] text-gray-500">Simples assim.</small></span></div>
+          </div>
+        </section>
+
+        <section id="como-funciona" className="border-y border-gray-200/70 bg-white/70">
+          <div className="mx-auto grid max-w-7xl gap-5 px-5 py-7 sm:grid-cols-3 sm:px-8 sm:py-8">
+            {[{icon: CalendarDays, title:'Agendamento sem atrito', desc:'O cliente escolhe serviço, dia e horário disponível.'},{icon: Package, title:'Catálogo que vende', desc:'Carrinho completo com entrega, pagamento e adicionais.'},{icon: MessageCircle, title:'Fecha no WhatsApp', desc:'O pedido chega detalhado, pronto para você confirmar.'}].map((x,i)=><div key={i} className="flex items-center gap-4 sm:justify-center"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><x.icon size={21}/></span><span><b className="block text-[14px]">{x.title}</b><small className="mt-0.5 block text-[12px] leading-5 text-gray-500">{x.desc}</small></span></div>)}
+          </div>
+        </section>
+
+        <section id="demonstracoes" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end"><div><span className="text-[12px] font-extrabold uppercase tracking-[.17em] text-emerald-700">Veja na prática</span><h2 className="font-display mt-2 text-[32px] font-extrabold tracking-[-.04em] sm:text-[42px]">Feito para o seu tipo de negócio.</h2><p className="mt-2 text-[15px] text-gray-500">Explore as vitrines prontas para usar e personalizar.</p></div><a href="/gerador" className="inline-flex items-center gap-2 text-[14px] font-bold text-emerald-700 hover:text-emerald-900">Criar uma demonstração <ArrowUpRight size={16}/></a></div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {EMPRESAS.map((e,i)=>{
+              const Icon=iconMap[e.nicho]||Sparkles
+              const itemCount=e.categorias.reduce((n,c)=>n+c.itens.length,0)
+              return <a href={`/?empresa=${e.slug}`} key={e.slug} className="group relative overflow-hidden rounded-[1.7rem] border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_24px_50px_-25px_rgba(0,0,0,.25)] sm:p-6">
+                <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full opacity-[.11] blur-2xl transition group-hover:opacity-25" style={{background:accents[i]}}/>
+                <div className="relative flex items-start justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl text-white" style={{background:accents[i]}}><Icon size={22}/></span><span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-600">{NICHOS[e.nicho].tipo === 'agendamento' ? <><CalendarDays size={11}/> Agendamentos</> : <><Package size={11}/> Catálogo</>}</span></div>
+                <h3 className="font-display relative mt-6 text-[21px] font-extrabold">{e.nome}</h3><p className="relative mt-1 text-[13px] text-gray-500">{e.slogan}</p>
+                <div className="relative mt-5 flex items-center justify-between border-t border-gray-100 pt-4"><span className="text-[12px] font-medium text-gray-500">{itemCount} opções · {e.horarioFuncionamento.split('·')[0]}</span><span className="grid h-9 w-9 place-items-center rounded-full bg-gray-950 text-white transition group-hover:bg-emerald-600"><ArrowUpRight size={16}/></span></div>
+              </a>
+            })}
+          </div>
+        </section>
+        <section className="mx-5 mb-14 overflow-hidden rounded-[2rem] bg-gray-950 px-6 py-10 text-white sm:mx-8 sm:px-12 sm:py-14 lg:mx-auto lg:max-w-7xl"><div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"><div><span className="text-[11px] font-bold uppercase tracking-[.18em] text-emerald-400">Comece agora</span><h2 className="font-display mt-2 max-w-xl text-[27px] font-extrabold leading-tight sm:text-[36px]">Seu próximo cliente está a um link de distância.</h2><p className="mt-2 text-[14px] text-white/55">Monte uma demonstração personalizada em menos de um minuto.</p></div><a href="/gerador" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-400 px-6 py-3.5 text-[14px] font-extrabold text-gray-950 transition hover:bg-emerald-300">Abrir gerador rápido <ArrowUpRight size={17}/></a></div></section>
+      </main>
+      <footer className="border-t border-gray-200/70 px-5 py-6 text-center text-[12px] text-gray-400">© {new Date().getFullYear()} Vitrine Smart Local · Feito para o comércio local.</footer>
+    </div>
+  )
+}
