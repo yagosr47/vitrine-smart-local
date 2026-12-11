@@ -137,7 +137,9 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
   return (
     <div className="min-h-dvh bg-[#fafafa] pb-32" style={{ '--brand': brand }}>
       {/* ── HERO ── */}
-      <header className="relative overflow-hidden" style={{ background: `linear-gradient(150deg, ${empresa.corSecundaria || '#111827'} 0%, #0b0b0e 70%)` }}>
+      <header className="relative isolate overflow-hidden" style={{ backgroundColor: empresa.corSecundaria || '#111827' }}>
+        {empresa.heroImage && <img src={empresa.heroImage} alt={`${empresa.nome} — imagem de apresentação`} className="absolute inset-0 h-full w-full object-cover object-center" fetchPriority="high" />}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/25" />
         <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-25 blur-3xl" style={{ background: brand }} />
         <div className="absolute -left-10 bottom-0 h-40 w-40 rounded-full bg-white/10 blur-3xl" />
         <div className="relative mx-auto max-w-2xl px-5 pb-8 pt-6 text-white">

@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Menu, MessageCircle, Package, PawPrint, Scissors, Sparkles, UtensilsCrossed, X, Zap } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, Check, Menu, MessageCircle, Package, X, Zap } from 'lucide-react'
 import { EMPRESAS, NICHOS } from '../data/empresas'
 import { buildWhatsAppUrl } from '../utils/helpers'
 
-const iconMap = { barbearia: Scissors, lanchonete: UtensilsCrossed, petshop: PawPrint, estetica: Sparkles, loja: Package }
 const accents = ['#d4a017', '#dc2626', '#2563eb']
 
 export default function Home() {
@@ -43,7 +42,7 @@ export default function Home() {
             <div className="relative rounded-[2rem] border border-white/70 bg-white/75 p-3 shadow-[0_30px_100px_-35px_rgba(10,45,30,.28)] backdrop-blur-xl sm:p-4">
               <div className="overflow-hidden rounded-[1.5rem] bg-[#111214] text-white">
                 <div className="flex items-center justify-between px-5 py-4"><div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-400 text-sm font-black text-black">B</span><span><b className="block text-[13px]">Brooklyn Barber</b><small className="text-[10px] text-white/55">Sua próxima visita começa aqui</small></span></div><span className="rounded-full bg-emerald-400/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300">ABERTO</span></div>
-                <div className="mx-4 rounded-2xl bg-gradient-to-br from-[#363026] via-[#171718] to-[#111214] p-4"><span className="text-[10px] font-bold uppercase tracking-[.19em] text-amber-400">Experiência premium</span><p className="mt-1 font-display text-[21px] font-extrabold">Seu estilo. Sua hora.</p><p className="mt-1 text-[11px] text-white/55">Corte na régua, estilo no detalhe.</p><div className="mt-3 flex gap-2"><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px]">✦ Corte degradê</span><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px]">Barba terapia</span></div></div>
+                <div className="relative mx-4 h-36 overflow-hidden rounded-2xl"><img src="/images/brooklyn-barber.jpg" alt="Barbeiro profissional finalizando um corte degradê" className="h-full w-full object-cover object-center" fetchPriority="high"/><div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/20 to-transparent"/><div className="absolute inset-y-0 left-0 flex flex-col justify-center p-4"><span className="text-[10px] font-bold uppercase tracking-[.19em] text-amber-300">Experiência premium</span><p className="mt-1 font-display text-[21px] font-extrabold">Seu estilo. Sua hora.</p><p className="mt-1 text-[11px] text-white/80">Corte na régua, estilo no detalhe.</p></div></div>
                 <div className="px-4 pb-4 pt-4"><div className="mb-2 flex items-center justify-between"><b className="text-[13px]">Escolha seu horário</b><span className="text-[10px] text-white/45">Quarta, 18 de junho</span></div><div className="grid grid-cols-4 gap-2">{['09:00','10:20','13:40','15:00','16:20','17:00','18:20','19:00'].map((h,i)=><span key={h} className={`rounded-lg py-2 text-center text-[10px] font-bold ${i===5?'bg-amber-400 text-black':'bg-white/8 text-white/75'}`}>{h}</span>)}</div><div className="mt-4 flex items-center justify-between rounded-xl bg-[#25d366] px-4 py-3 text-[12px] font-bold"><span className="flex items-center gap-2">Confirmar pelo WhatsApp</span><ArrowUpRight size={15} /></div></div>
               </div>
             </div>
@@ -62,15 +61,18 @@ export default function Home() {
           <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end"><div><span className="text-[12px] font-extrabold uppercase tracking-[.17em] text-emerald-700">Veja na prática</span><h2 className="font-display mt-2 text-[32px] font-extrabold tracking-[-.04em] sm:text-[42px]">Feito para o seu tipo de negócio.</h2><p className="mt-2 text-[15px] text-gray-500">Explore as vitrines prontas para usar e personalizar.</p></div><a href="/gerador" className="inline-flex items-center gap-2 text-[14px] font-bold text-emerald-700 hover:text-emerald-900">Criar uma demonstração <ArrowUpRight size={16}/></a></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {EMPRESAS.map((e,i)=>{
-              const Icon=iconMap[e.nicho]||Sparkles
               const itemCount=e.categorias.reduce((n,c)=>n+c.itens.length,0)
               const demoUrl = `${window.location.origin}/?empresa=${encodeURIComponent(e.slug)}`
               const businessType = NICHOS[e.nicho].tipo === 'agendamento' ? 'agendar serviços online' : 'consultar o cardápio e fazer pedidos'
               const shareMessage = `Oi! Preparei uma demonstração da vitrine digital da ${e.nome}. ✨\n\nSeus clientes podem ${businessType} e concluir o atendimento pelo WhatsApp. Veja como funciona:\n${demoUrl}\n\nQuer uma versão personalizada para o seu negócio?`
               return <article key={e.slug} className="group relative overflow-hidden rounded-[1.7rem] border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_24px_50px_-25px_rgba(0,0,0,.25)] sm:p-6">
                 <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full opacity-[.11] blur-2xl transition group-hover:opacity-25" style={{background:accents[i]}}/>
-                <div className="relative flex items-start justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl text-white" style={{background:accents[i]}}><Icon size={22}/></span><span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-600">{NICHOS[e.nicho].tipo === 'agendamento' ? <><CalendarDays size={11}/> Agendamentos</> : <><Package size={11}/> Catálogo</>}</span></div>
-                <h3 className="font-display relative mt-6 text-[21px] font-extrabold">{e.nome}</h3><p className="relative mt-1 text-[13px] text-gray-500">{e.slogan}</p>
+                <div className="relative -mx-5 -mt-5 mb-5 h-44 overflow-hidden sm:-mx-6 sm:-mt-6">
+                  <img src={e.heroImage} alt={`Exemplo profissional para ${e.nome}`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-black/10" />
+                  <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">{NICHOS[e.nicho].tipo === 'agendamento' ? <><CalendarDays size={12}/> Agendamentos</> : <><Package size={12}/> Catálogo digital</>}</span>
+                </div>
+                <h3 className="font-display relative text-[21px] font-extrabold">{e.nome}</h3><p className="relative mt-1 text-[13px] text-gray-500">{e.slogan}</p>
                 <div className="relative mt-5 border-t border-gray-100 pt-4"><span className="text-[12px] font-medium text-gray-500">{itemCount} opções · {e.horarioFuncionamento.split('·')[0]}</span><div className="mt-3 grid gap-2 min-[420px]:grid-cols-[1fr_auto]"><a href={demoUrl} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 px-3 py-2.5 text-[12px] font-bold text-gray-700 transition hover:bg-gray-50">Abrir demonstração <ArrowUpRight size={14}/></a><a href={buildWhatsAppUrl(e.whatsapp, shareMessage)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25d366] px-3 py-2.5 text-[12px] font-extrabold text-white transition hover:bg-[#20bd5a]"><MessageCircle size={15}/> Enviar demonstração</a></div></div>
               </article>
             })}
