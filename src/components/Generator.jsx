@@ -29,6 +29,7 @@ export default function Generator() {
     if (!nome.trim() || onlyDigits(whatsapp).length < 10 || !items.some(i => i.nome.trim() && Number(i.preco) >= 0)) return
     const payload = {
       nome: nome.trim(), nicho, whatsapp: onlyDigits(whatsapp), corPrincipal: cor,
+      heroImage: { barbearia: '/images/brooklyn-barber.jpg', lanchonete: '/images/dani-lanches.jpg', estetica: '/images/estetica-studio.jpg', petshop: '/images/mundo-vet.jpg' }[nicho],
       slogan: `Bem-vindo à ${nome.trim()}!`,
       endereco: 'Atendimento com hora marcada',
       horarioFuncionamento: 'Consulte disponibilidade pelo WhatsApp',
