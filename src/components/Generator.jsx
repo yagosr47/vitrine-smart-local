@@ -1,0 +1,77 @@
+import { useMemo, useState } from 'react'
+import { ArrowLeft, ArrowUpRight, Check, Copy, Link2, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
+import { NICHOS } from '../data/empresas'
+import { encodeDemo, BRL, maskPhone, onlyDigits } from '../utils/helpers'
+
+const OPTIONS = [
+  { id:'barbearia', name:'Barbearia', emoji:'✂️', desc:'Cortes e horários' },
+  { id:'lanchonete', name:'Lanchonete', emoji:'🍔', desc:'Cardápio e entrega' },
+  { id:'estetica', name:'Estética', emoji:'✨', desc:'Serviços e agenda' },
+  { id:'petshop', name:'Pet Shop', emoji:'🐾', desc:'Cuidados e consultas' },
+]
+const PALETTES = ['#111827','#dc2626','#d4a017','#2563eb','#10b981','#9333ea','#ec4899','#f97316']
+
+export default function Generator() {
+  const [nome, setNome] = useState('')
+  const [nicho, setNicho] = useState('barbearia')
+  const [whatsapp, setWhatsapp] = useState('')
+  const [cor, setCor] = useState('#d4a017')
+  const [items, setItems] = useState([{nome:'', preco:''}])
+  const [link, setLink] = useState('')
+  const [copied, setCopied] = useState(false)
+  const agendamento = NICHOS[nicho]?.tipo === 'agendamento'
+  const urlBase = useMemo(() => window.location.origin, [])
+  const input = 'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-[15px] outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10'
+  const label = 'mb-2 block text-[13px] font-bold text-gray-700'
+
+  function generate(e) {
+    e.preventDefault()
+    if (!nome.trim() || onlyDigits(whatsapp).length < 10 || !items.some(i => i.nome.trim() && Number(i.preco) >= 0)) return
+    const payload = {
+      nome: nome.trim(), nicho, whatsapp: onlyDigits(whatsapp), corPrincipal: cor,
+      slogan: `Bem-vindo à ${nome.trim()}!`,
+      endereco: 'Atendimento com hora marcada',
+      horarioFuncionamento: 'Consulte disponibilidade pelo WhatsApp',
+      horarios: agendamento ? ['09:00','09:40','10:20','11:00','11:40','13:00','13:40','14:20','15:00','15:40','16:20','17:00','17:40','18:20','19:00'] : undefined,
+      taxaEntrega: nicho === 'lanchonete' ? 5 : 0,
+      chavePix: onlyDigits(whatsapp),
+      categorias: [{ nome: agendamento ? 'Serviços' : 'Catálogo', itens: items.filter(i => i.nome.trim()).map((i, idx) => ({ id:`demo${idx+1}`, nome:i.nome.trim(), preco:Number(String(i.preco).replace(',','.')) || 0, descricao:agendamento ? 'Agende este serviço conosco' : 'Feito com carinho, peça agora', duracao:agendamento ? '40 min' : undefined, emoji:agendamento ? undefined : '✨' })) }],
+      adicionais: [],
+      demo: true,
+    }
+    const encoded = encodeDemo(payload)
+    const next = `${urlBase}/?demo=${encoded}`
+    setLink(next)
+    setCopied(false)
+    window.history.replaceState({}, '', `/gerador?gerado=1`)
+    navigator.clipboard?.writeText(next).then(() => setCopied(true)).catch(() => {})
+  }
+
+  async function copyLink() {
+    if (!link) return
+    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2200) }
+    catch { const el = document.getElementById('generated-link'); el?.select(); document.execCommand('copy'); setCopied(true) }
+  }
+
+  return <div className="min-h-dvh bg-[#f7f7f5]">
+    <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5 sm:px-8"><a href="/" className="flex items-center gap-2 text-[14px] font-bold text-gray-600 hover:text-black"><ArrowLeft size={17}/> Voltar</a><a href="/" className="font-display text-[16px] font-extrabold">vitrine<span className="text-emerald-600">.</span></a><span className="w-16"/></header>
+    <main className="mx-auto max-w-5xl px-5 pb-16 pt-5 sm:px-8 sm:pt-10">
+      <div className="mx-auto max-w-2xl text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gray-950 text-emerald-300"><WandSparkles size={22}/></span><p className="mt-4 text-[11px] font-extrabold uppercase tracking-[.18em] text-emerald-700">Ferramenta interna · sem cadastro</p><h1 className="font-display mt-2 text-[34px] font-extrabold tracking-[-.045em] sm:text-[44px]">Gerador rápido de vitrine</h1><p className="mx-auto mt-3 max-w-lg text-[15px] leading-6 text-gray-500">Personalize a demonstração e gere um link único para enviar ao cliente. Os dados vão codificados no próprio link.</p></div>
+      <form onSubmit={generate} className="mx-auto mt-9 max-w-2xl rounded-[1.7rem] border border-gray-200 bg-white p-5 shadow-[0_25px_80px_-50px_rgba(0,0,0,.25)] sm:p-8">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className="sm:col-span-2"><span className={label}>Nome da empresa</span><input className={input} value={nome} onChange={e=>setNome(e.target.value)} placeholder="Ex.: Studio Bela Forma" required /></label>
+          <div className="sm:col-span-2"><span className={label}>Qual é o nicho?</span><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{OPTIONS.map(o=><button type="button" onClick={()=>setNicho(o.id)} key={o.id} className={`rounded-2xl border p-3 text-left transition ${nicho===o.id?'border-gray-950 bg-gray-950 text-white shadow-md':'border-gray-200 hover:border-gray-400'}`}><span className="text-xl">{o.emoji}</span><b className="mt-2 block text-[13px]">{o.name}</b><small className={`mt-0.5 block text-[10px] ${nicho===o.id?'text-white/60':'text-gray-400'}`}>{o.desc}</small></button>)}</div></div>
+          <label><span className={label}>WhatsApp da empresa</span><input className={input} value={whatsapp} onChange={e=>setWhatsapp(maskPhone(e.target.value))} placeholder="(34) 99999-9999" inputMode="tel" required /></label>
+          <div><span className={label}>Cor principal</span><div className="flex h-[50px] items-center gap-2 rounded-xl border border-gray-200 px-3"><input type="color" value={cor} onChange={e=>setCor(e.target.value)} className="h-8 w-8 cursor-pointer rounded-lg border-0 bg-transparent p-0"/><span className="font-mono text-[13px] font-bold uppercase">{cor}</span><div className="ml-auto flex gap-1.5">{PALETTES.map(c=><button key={c} type="button" aria-label={`Cor ${c}`} onClick={()=>setCor(c)} className={`h-5 w-5 rounded-full border border-black/10 ${cor===c?'ring-2 ring-gray-500 ring-offset-1':''}`} style={{background:c}} />)}</div></div></div>
+        </div>
+        <div className="mt-7 border-t border-gray-100 pt-6"><div className="flex items-center justify-between"><div><h2 className="font-display text-[16px] font-extrabold">{agendamento?'Serviços':'Itens do catálogo'}</h2><p className="mt-0.5 text-[12px] text-gray-500">Adicione o que o cliente poderá {agendamento?'agendar':'pedir'}.</p></div><span className="rounded-full bg-gray-100 px-3 py-1 text-[11px] font-bold text-gray-500">{items.length} {items.length===1?'item':'itens'}</span></div>
+          <div className="mt-4 space-y-2.5">{items.map((item,i)=><div key={i} className="flex gap-2"><input className={`${input} min-w-0 flex-1`} value={item.nome} onChange={e=>setItems(old=>old.map((x,j)=>j===i?{...x,nome:e.target.value}:x))} placeholder={agendamento?'Ex.: Corte feminino':'Ex.: Hambúrguer artesanal'}/><div className="relative w-[118px] shrink-0"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-gray-400">R$</span><input className={`${input} pl-9`} value={item.preco} onChange={e=>setItems(old=>old.map((x,j)=>j===i?{...x,preco:e.target.value.replace(/[^\d,\.]/g,'')}:x))} placeholder="0,00" inputMode="decimal"/></div><button type="button" onClick={()=>setItems(old=>old.length>1?old.filter((_,j)=>j!==i):old)} className="grid h-[50px] w-10 shrink-0 place-items-center rounded-xl text-gray-400 hover:bg-red-50 hover:text-red-500" aria-label="Remover item"><Trash2 size={16}/></button></div>)}</div>
+          <button type="button" onClick={()=>setItems(old=>[...old,{nome:'',preco:''}])} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-4 py-2 text-[12px] font-bold hover:bg-gray-200"><Plus size={14}/> Adicionar item</button>
+        </div>
+        <button type="submit" disabled={!nome.trim()||onlyDigits(whatsapp).length<10||!items.some(i=>i.nome.trim())} className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-950 py-4 text-[15px] font-extrabold text-white shadow-xl shadow-gray-900/15 transition hover:bg-emerald-700 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-40"><Sparkles size={18}/> Gerar Link de Demonstração <ArrowUpRight size={17}/></button>
+      </form>
+      {link && <section className="animate-rise mx-auto mt-5 max-w-2xl rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-5 sm:p-6"><div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white"><Check size={19}/></span><div className="min-w-0 flex-1"><h2 className="font-display text-[16px] font-extrabold">Sua demonstração está pronta!</h2><p className="mt-1 text-[13px] leading-5 text-emerald-900/70">Link gerado sem banco de dados. Compartilhe com o cliente pelo WhatsApp.</p></div></div><div className="mt-4 flex gap-2"><input id="generated-link" readOnly value={link} className="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-3 text-[12px] font-medium text-gray-600 outline-none"/><button type="button" onClick={copyLink} className="flex shrink-0 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-[13px] font-bold text-white active:scale-95">{copied?<Check size={16}/>:<Copy size={16}/>}<span className="hidden sm:inline">{copied?'Copiado!':'Copiar'}</span></button></div><a href={link} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-emerald-800 hover:underline"><Link2 size={15}/> Abrir demonstração <ArrowUpRight size={14}/></a><p className="mt-3 text-[11px] text-emerald-900/55">Inclui {items.filter(i=>i.nome.trim()).length} itens · {NICHOS[nicho].label} · Preços: {items.filter(i=>i.nome.trim()).map(i=>BRL(i.preco)).join(', ')}</p></section>}
+      <p className="mx-auto mt-6 max-w-lg text-center text-[11px] leading-5 text-gray-400">O conteúdo da demonstração fica inteiramente na URL codificada em Base64. Não armazena informações em servidor externo.</p>
+    </main>
+  </div>
+}
