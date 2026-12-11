@@ -3,27 +3,41 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   --brand: #111827;
   --brand-soft: #f3f4f6;
+  --surface: #ffffff;
+  --canvas: #f7f7f5;
 }
 
 * { -webkit-tap-highlight-color: transparent; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body {
+  margin: 0;
+  min-width: 320px;
   font-family: 'Inter', system-ui, sans-serif;
-  background: #fafafa;
+  background: var(--canvas);
   color: #111827;
   overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+button, a, input, select, textarea { font: inherit; }
+button, a { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 42%, transparent);
+  outline-offset: 3px;
+}
+::selection { color: #052e16; background: #bbf7d0; }
 .font-display { font-family: 'Sora', 'Inter', sans-serif; }
 
-/* scrollbar fina */
+/* Scrollbar discreta em desktop e trilhas roláveis no mobile */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* animação de entrada */
+/* Movimento suave, respeitando a preferência de acessibilidade do usuário */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 .animate-rise { animation: rise .45s cubic-bezier(.22,1,.36,1) both; }
 @keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
@@ -34,3 +48,12 @@ body {
 .animate-fade { animation: fadeIn .25s ease both; }
 
 input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
