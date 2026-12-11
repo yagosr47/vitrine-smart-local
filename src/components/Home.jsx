@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Menu, MessageCircle, Package, PawPrint, Scissors, Sparkles, UtensilsCrossed, X, Zap } from 'lucide-react'
 import { EMPRESAS, NICHOS } from '../data/empresas'
+import { buildWhatsAppUrl } from '../utils/helpers'
 
 const iconMap = { barbearia: Scissors, lanchonete: UtensilsCrossed, petshop: PawPrint, estetica: Sparkles, loja: Package }
 const accents = ['#d4a017', '#dc2626', '#2563eb']
@@ -63,12 +64,15 @@ export default function Home() {
             {EMPRESAS.map((e,i)=>{
               const Icon=iconMap[e.nicho]||Sparkles
               const itemCount=e.categorias.reduce((n,c)=>n+c.itens.length,0)
-              return <a href={`/?empresa=${e.slug}`} key={e.slug} className="group relative overflow-hidden rounded-[1.7rem] border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_24px_50px_-25px_rgba(0,0,0,.25)] sm:p-6">
+              const demoUrl = `${window.location.origin}/?empresa=${encodeURIComponent(e.slug)}`
+              const businessType = NICHOS[e.nicho].tipo === 'agendamento' ? 'agendar serviços online' : 'consultar o cardápio e fazer pedidos'
+              const shareMessage = `Oi! Preparei uma demonstração da vitrine digital da ${e.nome}. ✨\n\nSeus clientes podem ${businessType} e concluir o atendimento pelo WhatsApp. Veja como funciona:\n${demoUrl}\n\nQuer uma versão personalizada para o seu negócio?`
+              return <article key={e.slug} className="group relative overflow-hidden rounded-[1.7rem] border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_24px_50px_-25px_rgba(0,0,0,.25)] sm:p-6">
                 <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full opacity-[.11] blur-2xl transition group-hover:opacity-25" style={{background:accents[i]}}/>
                 <div className="relative flex items-start justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl text-white" style={{background:accents[i]}}><Icon size={22}/></span><span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-600">{NICHOS[e.nicho].tipo === 'agendamento' ? <><CalendarDays size={11}/> Agendamentos</> : <><Package size={11}/> Catálogo</>}</span></div>
                 <h3 className="font-display relative mt-6 text-[21px] font-extrabold">{e.nome}</h3><p className="relative mt-1 text-[13px] text-gray-500">{e.slogan}</p>
-                <div className="relative mt-5 flex items-center justify-between border-t border-gray-100 pt-4"><span className="text-[12px] font-medium text-gray-500">{itemCount} opções · {e.horarioFuncionamento.split('·')[0]}</span><span className="grid h-9 w-9 place-items-center rounded-full bg-gray-950 text-white transition group-hover:bg-emerald-600"><ArrowUpRight size={16}/></span></div>
-              </a>
+                <div className="relative mt-5 border-t border-gray-100 pt-4"><span className="text-[12px] font-medium text-gray-500">{itemCount} opções · {e.horarioFuncionamento.split('·')[0]}</span><div className="mt-3 grid gap-2 min-[420px]:grid-cols-[1fr_auto]"><a href={demoUrl} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 px-3 py-2.5 text-[12px] font-bold text-gray-700 transition hover:bg-gray-50">Abrir demonstração <ArrowUpRight size={14}/></a><a href={buildWhatsAppUrl(e.whatsapp, shareMessage)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25d366] px-3 py-2.5 text-[12px] font-extrabold text-white transition hover:bg-[#20bd5a]"><MessageCircle size={15}/> Enviar demonstração</a></div></div>
+              </article>
             })}
           </div>
         </section>

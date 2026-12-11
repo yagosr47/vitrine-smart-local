@@ -72,9 +72,12 @@ export function bookedSlots(empresaSlug, dateISO) {
     .map(r => r.horario)
 }
 
-export function openWhatsApp(phone, message) {
+export function buildWhatsAppUrl(phone, message) {
   const num = onlyDigits(phone)
   const full = num.startsWith('55') ? num : `55${num}`
-  const url = `https://wa.me/${full}?text=${encodeURIComponent(message)}`
-  window.open(url, '_blank')
+  return `https://wa.me/${full}?text=${encodeURIComponent(message)}`
+}
+
+export function openWhatsApp(phone, message) {
+  window.open(buildWhatsAppUrl(phone, message), '_blank', 'noopener,noreferrer')
 }
