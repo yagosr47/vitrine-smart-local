@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, Copy, Link2, MessageCircle, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
 import { NICHOS } from '../data/empresas'
+import { IMAGENS_REFERENCIA } from '../data/imagensReferencia'
 import { encodeDemo, BRL, buildWhatsAppUrl, maskPhone, onlyDigits } from '../utils/helpers'
 
 const OPTIONS = [
   { id:'barbearia', name:'Barbearia', emoji:'✂️', desc:'Cortes e horários' },
-  { id:'lanchonete', name:'Lanchonete', emoji:'🍔', desc:'Cardápio e entrega' },
-  { id:'estetica', name:'Estética', emoji:'✨', desc:'Serviços e agenda' },
-  { id:'petshop', name:'Pet Shop', emoji:'🐾', desc:'Cuidados e consultas' },
+  { id:'salao', name:'Salão de beleza', emoji:'💇', desc:'Cabelos e finalização' },
+  { id:'estetica', name:'Estética', emoji:'✨', desc:'Beleza e bem-estar' },
+  { id:'clinica', name:'Clínica', emoji:'🩺', desc:'Consultas e cuidados' },
+  { id:'petshop', name:'Pet Shop', emoji:'🐾', desc:'Banho e consultas' },
+  { id:'lanchonete', name:'Lanchonete', emoji:'🍔', desc:'Lanches e entrega' },
+  { id:'cafeteria', name:'Cafeteria', emoji:'☕', desc:'Cafés e acompanhamentos' },
+  { id:'pizzaria', name:'Pizzaria', emoji:'🍕', desc:'Pizzas e delivery' },
 ]
 const PALETTES = ['#000000','#1f2937','#6b7280','#ffffff','#dc2626','#d4a017','#2563eb','#10b981','#9333ea','#f97316']
-const PREVIEW_IMAGES = { barbearia:'/images/brooklyn-barber.jpg', lanchonete:'/images/dani-lanches.jpg', estetica:'/images/estetica-studio.jpg', petshop:'/images/mundo-vet.jpg' }
-
 function contrastText(hex = '#ffffff') {
   const value = String(hex).replace('#', '')
   if (!/^[\da-f]{6}$/i.test(value)) return '#111827'
@@ -44,14 +47,25 @@ export default function Generator() {
   const [cor, setCor] = useState('#d4a017')
   const [corSecundaria, setCorSecundaria] = useState('#1f2937')
   const [corTerciaria, setCorTerciaria] = useState('#f3f4f6')
-  const [items, setItems] = useState([{nome:'', preco:''}])
+  const [items, setItems] = useState([{nome:'', preco:'', imagem:IMAGENS_REFERENCIA.barbearia[0].src}])
+  const [heroImage, setHeroImage] = useState(IMAGENS_REFERENCIA.barbearia[0].src)
   const [link, setLink] = useState('')
   const [copied, setCopied] = useState(false)
   const agendamento = NICHOS[nicho]?.tipo === 'agendamento'
+  const imagensAtivas = IMAGENS_REFERENCIA[nicho] || IMAGENS_REFERENCIA.barbearia
   const previewItems = items.filter(item => item.nome.trim()).slice(0, 3)
+  const categoriaDefault = ({ cafeteria: 'Cafés e bebidas', pizzaria: 'Pizzas', floricultura: 'Flores e presentes' })[nicho] || (agendamento ? 'Serviços' : 'Catálogo')
+  const itemPlaceholder = ({ barbearia: 'Ex.: Corte degradê', salao: 'Ex.: Corte e escova', estetica: 'Ex.: Limpeza de pele', clinica: 'Ex.: Consulta clínica', petshop: 'Ex.: Banho e tosa', lanchonete: 'Ex.: Lanche artesanal', cafeteria: 'Ex.: Cappuccino', pizzaria: 'Ex.: Pizza artesanal' })[nicho] || 'Ex.: Item do catálogo'
   const urlBase = useMemo(() => window.location.origin, [])
   const input = 'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-[15px] outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10'
   const label = 'mb-2 block text-[13px] font-bold text-gray-700'
+
+  function changeNicho(nextNicho) {
+    const referencias = IMAGENS_REFERENCIA[nextNicho] || IMAGENS_REFERENCIA.barbearia
+    setNicho(nextNicho)
+    setHeroImage(referencias[0].src)
+    setItems(current => current.map((item, index) => ({ ...item, imagem: referencias[index % referencias.length].src })))
+  }
 
   function generate(e) {
     e.preventDefault()
@@ -59,14 +73,15 @@ export default function Generator() {
     const payload = {
       nome: nome.trim(), nicho, whatsapp: onlyDigits(whatsapp), corPrincipal: cor,
       corSecundaria, corTerciaria,
-      heroImage: { barbearia: '/images/brooklyn-barber.jpg', lanchonete: '/images/dani-lanches.jpg', estetica: '/images/estetica-studio.jpg', petshop: '/images/mundo-vet.jpg' }[nicho],
+      heroImage,
       slogan: `Bem-vindo à ${nome.trim()}!`,
       endereco: 'Atendimento com hora marcada',
-      horarioFuncionamento: 'Consulte disponibilidade pelo WhatsApp',
+      horarioFuncionamento: agendamento ? 'Seg a Sáb · 09h às 18h' : 'Todos os dias · 08h às 21h',
       horarios: agendamento ? ['09:00','09:40','10:20','11:00','11:40','13:00','13:40','14:20','15:00','15:40','16:20','17:00','17:40','18:20','19:00'] : undefined,
-      taxaEntrega: nicho === 'lanchonete' ? 5 : 0,
+      taxaEntrega: NICHOS[nicho]?.entrega ? 5 : 0,
+      tempoEntrega: NICHOS[nicho]?.entrega ? '20–40 min' : undefined,
       chavePix: onlyDigits(whatsapp),
-      categorias: [{ nome: agendamento ? 'Serviços' : 'Catálogo', itens: items.filter(i => i.nome.trim()).map((i, idx) => ({ id:`demo${idx+1}`, nome:i.nome.trim(), preco:Number(String(i.preco).replace(',','.')) || 0, descricao:agendamento ? 'Agende este serviço conosco' : 'Feito com carinho, peça agora', duracao:agendamento ? '40 min' : undefined, emoji:agendamento ? undefined : '✨' })) }],
+      categorias: [{ nome: categoriaDefault, itens: items.filter(i => i.nome.trim()).map((i, idx) => ({ id:`demo${idx+1}`, nome:i.nome.trim(), preco:Number(String(i.preco).replace(',','.')) || 0, imagem:i.imagem || imagensAtivas[idx % imagensAtivas.length].src, descricao:agendamento ? 'Agende este serviço conosco' : 'Feito com carinho, peça agora', duracao:agendamento ? '40 min' : undefined, emoji:agendamento ? undefined : '✨' })) }],
       adicionais: [],
       demo: true,
     }
@@ -101,7 +116,7 @@ export default function Generator() {
       <form onSubmit={generate} className="w-full rounded-[1.7rem] border border-gray-200 bg-white p-5 shadow-[0_25px_80px_-50px_rgba(0,0,0,.25)] sm:p-8">
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="sm:col-span-2"><span className={label}>Nome da empresa</span><input className={input} value={nome} onChange={e=>setNome(e.target.value)} placeholder="Ex.: Studio Bela Forma" required /></label>
-          <div className="sm:col-span-2"><span className={label}>Qual é o nicho?</span><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{OPTIONS.map(o=><button type="button" onClick={()=>setNicho(o.id)} key={o.id} className={`rounded-2xl border p-3 text-left transition ${nicho===o.id?'border-gray-950 bg-gray-950 text-white shadow-md':'border-gray-200 hover:border-gray-400'}`}><span className="text-xl">{o.emoji}</span><b className="mt-2 block text-[13px]">{o.name}</b><small className={`mt-0.5 block text-[10px] ${nicho===o.id?'text-white/60':'text-gray-400'}`}>{o.desc}</small></button>)}</div></div>
+          <div className="sm:col-span-2"><span className={label}>Qual é o nicho?</span><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{OPTIONS.map(o=><button type="button" onClick={()=>changeNicho(o.id)} key={o.id} className={`rounded-2xl border p-3 text-left transition ${nicho===o.id?'border-gray-950 bg-gray-950 text-white shadow-md':'border-gray-200 hover:border-gray-400'}`}><span className="text-xl">{o.emoji}</span><b className="mt-2 block text-[13px]">{o.name}</b><small className={`mt-0.5 block text-[10px] ${nicho===o.id?'text-white/60':'text-gray-400'}`}>{o.desc}</small></button>)}</div></div>
           <label><span className={label}>WhatsApp da empresa</span><input className={input} value={whatsapp} onChange={e=>setWhatsapp(maskPhone(e.target.value))} placeholder="(34) 99999-9999" inputMode="tel" required /></label>
           <ColorPickerControl label="Cor principal" value={cor} onChange={setCor} />
           <div className="sm:col-span-2 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -110,18 +125,24 @@ export default function Generator() {
           </div>
         </div>
         <div className="mt-7 border-t border-gray-100 pt-6"><div className="flex items-center justify-between"><div><h2 className="font-display text-[16px] font-extrabold">{agendamento?'Serviços':'Itens do catálogo'}</h2><p className="mt-0.5 text-[12px] text-gray-500">Adicione o que o cliente poderá {agendamento?'agendar':'pedir'}.</p></div><span className="rounded-full bg-gray-100 px-3 py-1 text-[11px] font-bold text-gray-500">{items.length} {items.length===1?'item':'itens'}</span></div>
-          <div className="mt-4 space-y-2.5">{items.map((item,i)=><div key={i} className="flex gap-2"><input className={`${input} min-w-0 flex-1`} value={item.nome} onChange={e=>setItems(old=>old.map((x,j)=>j===i?{...x,nome:e.target.value}:x))} placeholder={agendamento?'Ex.: Corte feminino':'Ex.: Hambúrguer artesanal'}/><div className="relative w-[118px] shrink-0"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-gray-400">R$</span><input className={`${input} pl-9`} value={item.preco} onChange={e=>setItems(old=>old.map((x,j)=>j===i?{...x,preco:e.target.value.replace(/[^\d,\.]/g,'')}:x))} placeholder="0,00" inputMode="decimal"/></div><button type="button" onClick={()=>setItems(old=>old.length>1?old.filter((_,j)=>j!==i):old)} className="grid h-[50px] w-10 shrink-0 place-items-center rounded-xl text-gray-400 hover:bg-red-50 hover:text-red-500" aria-label="Remover item"><Trash2 size={16}/></button></div>)}</div>
-          <button type="button" onClick={()=>setItems(old=>[...old,{nome:'',preco:''}])} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-4 py-2 text-[12px] font-bold hover:bg-gray-200"><Plus size={14}/> Adicionar item</button>
+          <div className="mt-4 space-y-3">{items.map((item,i)=><div key={i} className="rounded-2xl border border-gray-100 bg-gray-50/60 p-2.5"><div className="flex min-w-0 gap-2"><input className={`${input} min-w-0 flex-1`} value={item.nome} onChange={e=>setItems(old=>old.map((x,j)=>j===i?{...x,nome:e.target.value}:x))} placeholder={itemPlaceholder}/><div className="relative w-[104px] shrink-0"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-gray-400">R$</span><input className={`${input} pl-9`} value={item.preco} onChange={e=>setItems(old=>old.map((x,j)=>j===i?{...x,preco:e.target.value.replace(/[^\d,\.]/g,'')}:x))} placeholder="0,00" inputMode="decimal"/></div><button type="button" onClick={()=>setItems(old=>old.length>1?old.filter((_,j)=>j!==i):old)} className="grid h-[50px] w-9 shrink-0 place-items-center rounded-xl text-gray-400 transition hover:bg-red-50 hover:text-red-500" aria-label="Remover item"><Trash2 size={16}/></button></div><label className="mt-2 flex min-w-0 items-center gap-2"><img src={item.imagem || imagensAtivas[0].src} alt="" className="h-10 w-14 shrink-0 rounded-lg object-cover"/><span className="hidden shrink-0 text-[11px] font-semibold text-gray-500 min-[420px]:block">Imagem</span><select aria-label={`Imagem para ${item.nome || `item ${i + 1}`}`} value={item.imagem || imagensAtivas[0].src} onChange={e=>setItems(old=>old.map((x,j)=>j===i?{...x,imagem:e.target.value}:x))} className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-[12px] font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-gray-900/10">{imagensAtivas.map(ref=><option key={ref.id} value={ref.src}>{ref.nome}</option>)}</select></label></div>)}</div>
+          <button type="button" onClick={()=>setItems(old=>[...old,{nome:'',preco:'',imagem:imagensAtivas[old.length % imagensAtivas.length].src}])} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-4 py-2 text-[12px] font-bold hover:bg-gray-200"><Plus size={14}/> Adicionar item</button>
         </div>
         <button type="submit" disabled={!nome.trim()||onlyDigits(whatsapp).length<10||!items.some(i=>i.nome.trim())} className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-950 py-4 text-[15px] font-extrabold text-white shadow-xl shadow-gray-900/15 transition hover:bg-emerald-700 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-40"><Sparkles size={18}/> Gerar Link de Demonstração <ArrowUpRight size={17}/></button>
       </form>
       <aside className="animate-rise w-full lg:sticky lg:top-24" aria-label="Prévia da vitrine">
         <div className="mb-3 flex items-center justify-between px-1"><div><p className="text-[11px] font-extrabold uppercase tracking-[.15em] text-gray-400">Prévia em tempo real</p><p className="mt-0.5 text-[12px] text-gray-500">Assim o cliente verá sua vitrine</p></div><span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"/> AO VIVO</span></div>
         <div className="overflow-hidden rounded-[1.7rem] border border-gray-200 bg-white shadow-[0_24px_70px_-35px_rgba(0,0,0,.28)]">
-          <div className="relative h-48 overflow-hidden sm:h-56" style={{ backgroundColor: corSecundaria }}><img src={PREVIEW_IMAGES[nicho]} alt="Prévia visual da vitrine" className="h-full w-full object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10"/><div className="absolute inset-x-0 bottom-0 p-5 text-white"><span style={{ backgroundColor: cor, color: contrastText(cor) }} className="rounded-full px-2.5 py-1 text-[10px] font-extrabold">{NICHOS[nicho].label}</span><h2 className="font-display mt-2 truncate text-[25px] font-extrabold">{nome.trim() || 'Sua empresa'}</h2><p className="mt-1 text-[12px] text-white/80">{agendamento ? 'Agende seu horário com facilidade' : 'Peça agora, direto pelo WhatsApp'}</p></div></div>
+          <div className="relative h-48 overflow-hidden sm:h-56" style={{ backgroundColor: corSecundaria }}><img src={heroImage} alt="Prévia visual da vitrine" className="h-full w-full object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10"/><div className="absolute inset-x-0 bottom-0 p-5 text-white"><span style={{ backgroundColor: cor, color: contrastText(cor) }} className="rounded-full px-2.5 py-1 text-[10px] font-extrabold">{NICHOS[nicho].label}</span><h2 className="font-display mt-2 truncate text-[25px] font-extrabold">{nome.trim() || 'Sua empresa'}</h2><p className="mt-1 text-[12px] text-white/80">{agendamento ? 'Agende seu horário com facilidade' : 'Peça agora, direto pelo WhatsApp'}</p></div></div>
           <div className="p-4 sm:p-5" style={{ backgroundColor: corTerciaria, color: contrastText(corTerciaria) }}><div className="flex items-center justify-between"><h3 className="font-display text-[15px] font-extrabold">{agendamento ? 'Serviços em destaque' : 'Mais pedidos'}</h3><span className="text-[11px] font-semibold text-gray-400">{previewItems.length} {previewItems.length === 1 ? 'opção' : 'opções'}</span></div><div className="mt-3 space-y-2">{previewItems.length ? previewItems.map((item,index)=><div key={`${item.nome}-${index}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5" style={{ backgroundColor: contrastText(corTerciaria) === '#111827' ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.12)' }}><span className="min-w-0 truncate text-[12px] font-semibold">{item.nome}</span><span className="shrink-0 rounded-md px-2 py-1 text-[11px] font-extrabold" style={{ backgroundColor: cor, color: contrastText(cor) }}>{item.preco ? BRL(item.preco) : 'Consulte'}</span></div>) : <div className="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-[12px] text-gray-400">Seus serviços e produtos aparecerão aqui</div>}</div><div className="mt-4 flex items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold shadow-sm" style={{ backgroundColor: cor, color: contrastText(cor) }}><MessageCircle size={16}/>{agendamento ? 'Agendar pelo WhatsApp' : 'Fazer pedido pelo WhatsApp'}</div></div>
         </div>
         <div className="mt-3 flex items-start gap-2 rounded-2xl border border-gray-200 bg-white/80 p-3.5"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700"><Check size={15}/></span><p className="text-[11px] leading-5 text-gray-500"><b className="text-gray-700">Sem complicação:</b> seu cliente abre o link, escolhe e conclui o atendimento no WhatsApp.</p></div>
+        <div className="mt-5">
+          <div className="mb-3"><h3 className="font-display text-[14px] font-extrabold">Referências de {NICHOS[nicho].label}</h3><p className="mt-1 text-[11px] leading-4 text-gray-500">Escolha uma capa. Selecione uma imagem diferente em cada item do formulário.</p></div>
+          <div className="grid grid-cols-3 gap-2">
+            {imagensAtivas.map(ref => <button key={ref.id} type="button" onClick={() => setHeroImage(ref.src)} aria-pressed={heroImage === ref.src} className={`overflow-hidden rounded-xl border text-left transition hover:-translate-y-0.5 hover:shadow-md ${heroImage === ref.src ? 'border-emerald-500 ring-2 ring-emerald-500/30' : 'border-gray-200'}`}><img src={ref.src} alt={ref.nome} loading="lazy" className="h-20 w-full object-cover sm:h-24"/><span className="block truncate px-2 py-2 text-[10px] font-bold text-gray-600">{ref.nome}</span></button>)}
+          </div>
+        </div>
       </aside>
       </div>
       {link && <section className="animate-rise mx-auto mt-5 max-w-5xl rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-5 sm:p-6"><div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white"><Check size={19}/></span><div className="min-w-0 flex-1"><h2 className="font-display text-[16px] font-extrabold">Sua demonstração está pronta!</h2><p className="mt-1 text-[13px] leading-5 text-emerald-900/70">Link gerado sem banco de dados. Compartilhe com o cliente pelo WhatsApp.</p></div></div><div className="mt-4 flex gap-2"><input id="generated-link" readOnly value={link} className="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-3 text-[12px] font-medium text-gray-600 outline-none"/><button type="button" onClick={copyLink} className="flex shrink-0 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-[13px] font-bold text-white active:scale-95">{copied?<Check size={16}/>:<Copy size={16}/>}<span className="hidden sm:inline">{copied?'Copiado!':'Copiar'}</span></button></div><a href={link} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-emerald-800 hover:underline"><Link2 size={15}/> Abrir demonstração <ArrowUpRight size={14}/></a><button type="button" onClick={sendDemoInWhatsApp} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25d366] px-4 py-3.5 text-[14px] font-extrabold text-white shadow-md shadow-emerald-600/15 transition hover:bg-[#20bd5a] active:scale-[.99]"><MessageCircle size={18}/> Enviar Demonstração no WhatsApp</button><p className="mt-3 text-[11px] text-emerald-900/55">Inclui {items.filter(i=>i.nome.trim()).length} itens · {NICHOS[nicho].label} · Preços: {items.filter(i=>i.nome.trim()).map(i=>BRL(i.preco)).join(', ')}</p></section>}

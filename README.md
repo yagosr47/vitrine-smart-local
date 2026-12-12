@@ -24,7 +24,7 @@ A pasta `dist/` é gerada pelo build. O `vercel.json` configura o fallback SPA p
 - `/?empresa=brooklyn-barber` — barbearia Brooklyn Barber.
 - `/?empresa=dani-lanches` — catálogo Dani Lanches.
 - `/?empresa=mundo-vet` — agendamentos Mundo Vet.
-- `/gerador` — gerador de demonstrações com payload Base64 na URL (`?demo=...`).
+- `/gerador` — gerador de demonstrações com payload Base64 na URL (`?demo=...`). Suporta barbearia, salão de beleza, estética, clínica, pet shop, lanchonete, cafeteria e pizzaria; cada nicho tem referências visuais para capa e itens.
 - `/painel` — painel administrativo local protegido pelo PIN `1234`.
 
 ## Adicionar empresas

@@ -8,7 +8,11 @@ export const NICHOS = {
   barbearia:   { label: 'Barbearia',   tipo: 'agendamento', icon: 'Scissors' },
   estetica:    { label: 'Estética',    tipo: 'agendamento', icon: 'Sparkles' },
   petshop:     { label: 'Pet Shop',    tipo: 'agendamento', icon: 'PawPrint' },
-  lanchonete:  { label: 'Lanchonete',  tipo: 'cardapio',    icon: 'UtensilsCrossed' },
+  lanchonete:  { label: 'Lanchonete',  tipo: 'cardapio',    icon: 'UtensilsCrossed', entrega: true },
+  cafeteria:   { label: 'Cafeteria',   tipo: 'cardapio',    icon: 'Coffee', entrega: true },
+  pizzaria:    { label: 'Pizzaria',    tipo: 'cardapio',    icon: 'Pizza', entrega: true },
+  salao:       { label: 'Salão de beleza', tipo: 'agendamento', icon: 'Scissors' },
+  clinica:     { label: 'Clínica',     tipo: 'agendamento', icon: 'Stethoscope' },
   loja:        { label: 'Loja',        tipo: 'cardapio',    icon: 'Store' },
 }
 
@@ -30,7 +34,7 @@ export const EMPRESAS = [
       {
         nome: 'Cortes',
         itens: [
-          { id: 'bb1', nome: 'Corte Degradê (Fade)', preco: 45, descricao: 'Degradê navalhado + finalização', duracao: '40 min' },
+          { id: 'bb1', nome: 'Corte Degradê (Fade)', preco: 45, descricao: 'Degradê navalhado + finalização', duracao: '40 min', imagem: '/images/corte-degrade.jpg' },
           { id: 'bb2', nome: 'Corte Social', preco: 40, descricao: 'Tesoura e máquina, acabamento perfeito', duracao: '40 min' },
           { id: 'bb3', nome: 'Corte + Pigmentação', preco: 65, descricao: 'Corte completo com pigmentação', duracao: '60 min' },
           { id: 'bb4', nome: 'Corte Kids (até 10 anos)', preco: 35, descricao: 'Paciência e estilo para os pequenos', duracao: '40 min' },
@@ -39,7 +43,7 @@ export const EMPRESAS = [
       {
         nome: 'Barba & Acabamento',
         itens: [
-          { id: 'bb5', nome: 'Barba Terapia', preco: 50, descricao: 'Toalha quente, navalha e óleo finalizador', duracao: '40 min' },
+          { id: 'bb5', nome: 'Barba Terapia', preco: 50, descricao: 'Toalha quente, navalha e óleo finalizador', duracao: '40 min', imagem: '/images/barba-terapia.jpg' },
           { id: 'bb6', nome: 'Barba + Sobrancelha', preco: 60, descricao: 'Combo completo de alinhamento', duracao: '50 min' },
           { id: 'bb7', nome: 'Acabamento / Pezinho', preco: 20, descricao: 'Só o retoque do contorno', duracao: '20 min' },
           { id: 'bb8', nome: 'Corte + Barba (Combo)', preco: 85, descricao: 'O combo mais pedido da casa', duracao: '70 min' },
@@ -66,17 +70,23 @@ export const EMPRESAS = [
       {
         nome: 'Hambúrgueres',
         itens: [
-          { id: 'dl1', nome: 'X-Burguer Clássico', preco: 22, descricao: 'Blend 180g, queijo prato, alface, tomate e molho da casa', emoji: '🍔' },
+          { id: 'dl1', nome: 'X-Burguer Clássico', preco: 22, descricao: 'Blend 180g, queijo prato, alface, tomate e molho da casa', emoji: '🍔', imagem: '/images/dani-lanches.jpg' },
           { id: 'dl2', nome: 'X-Bacon Duplo', preco: 32, descricao: 'Dois blends, bacon crocante, cheddar e cebola caramelizada', emoji: '🥓' },
           { id: 'dl3', nome: 'Smash da Dani', preco: 28, descricao: 'Smash 90g duplo, queijo americano e picles', emoji: '🔥' },
           { id: 'dl4', nome: 'Chicken Crispy', preco: 26, descricao: 'Frango crocante, coleslaw e maionese de ervas', emoji: '🍗' },
         ]
       },
       {
+        nome: 'Sanduíches Artesanais',
+        itens: [
+          { id: 'dl11', nome: 'Sanduíche Artesanal da Casa', preco: 29, descricao: 'Ciabatta tostada, frango grelhado, queijo derretido e molho especial', emoji: '🥪', imagem: '/images/sanduiche-artesanal.jpg' },
+        ]
+      },
+      {
         nome: 'Combos & Acompanhamentos',
         itens: [
           { id: 'dl5', nome: 'Combo Casal', preco: 59, descricao: '2 lanches + 2 batatas + 2 refrigerantes 600ml', emoji: '👩‍❤️‍👨' },
-          { id: 'dl6', nome: 'Batata Rústica c/ Cheddar', preco: 18, descricao: 'Batata rústica, cheddar cremoso e bacon', emoji: '🍟' },
+          { id: 'dl6', nome: 'Batata Rústica c/ Cheddar', preco: 18, descricao: 'Batata rústica, cheddar cremoso e bacon', emoji: '🍟', imagem: '/images/batata-rustica.jpg' },
           { id: 'dl7', nome: 'Onion Rings (8 un)', preco: 16, descricao: 'Anéis de cebola empanados e crocantes', emoji: '🧅' },
           { id: 'dl8', nome: 'Milkshake 400ml', preco: 20, descricao: 'Chocolate, morango ou ovomaltine', emoji: '🥤' },
         ]
@@ -115,7 +125,7 @@ export const EMPRESAS = [
       {
         nome: 'Banho & Tosa',
         itens: [
-          { id: 'mv1', nome: 'Banho Completo (P)', preco: 60, descricao: 'Shampoo neutro, secagem e escovação', duracao: '60 min' },
+          { id: 'mv1', nome: 'Banho Completo (P)', preco: 60, descricao: 'Shampoo neutro, secagem e escovação', duracao: '60 min', imagem: '/images/banho-tosa.jpg' },
           { id: 'mv2', nome: 'Banho + Tosa Higiênica', preco: 90, descricao: 'Banho completo + tosa higiênica', duracao: '90 min' },
           { id: 'mv3', nome: 'Tosa na Tesoura', preco: 110, descricao: 'Tosa estilizada por profissional', duracao: '90 min' },
           { id: 'mv4', nome: 'Hidratação Capilar', preco: 45, descricao: 'Hidratação profunda para pelagem', duracao: '40 min' },
@@ -124,7 +134,7 @@ export const EMPRESAS = [
       {
         nome: 'Consultas & Cuidados',
         itens: [
-          { id: 'mv5', nome: 'Consulta Veterinária', preco: 120, descricao: 'Avaliação completa com veterinário', duracao: '40 min' },
+          { id: 'mv5', nome: 'Consulta Veterinária', preco: 120, descricao: 'Avaliação completa com veterinário', duracao: '40 min', imagem: '/images/consulta-vet.jpg' },
           { id: 'mv6', nome: 'Vacinação', preco: 80, descricao: 'Vacina + carteirinha atualizada', duracao: '20 min' },
           { id: 'mv7', nome: 'Corte de Unhas', preco: 25, descricao: 'Corte e lixamento de unhas', duracao: '15 min' },
           { id: 'mv8', nome: 'Banho + Consulta (Combo)', preco: 160, descricao: 'Combo cuidado total do pet', duracao: '100 min' },
