@@ -35,7 +35,7 @@ export const EMPRESAS = [
         nome: 'Cortes',
         itens: [
           { id: 'bb1', nome: 'Corte Degradê (Fade)', preco: 45, descricao: 'Degradê navalhado + finalização', duracao: '40 min', imagem: '/images/corte-degrade.jpg' },
-          { id: 'bb2', nome: 'Corte Social', preco: 40, descricao: 'Tesoura e máquina, acabamento perfeito', duracao: '40 min' },
+          { id: 'bb2', nome: 'Corte Social', preco: 40, descricao: 'Tesoura e máquina com acabamento alinhado', duracao: '40 min' },
           { id: 'bb3', nome: 'Corte + Pigmentação', preco: 65, descricao: 'Corte completo com pigmentação', duracao: '60 min' },
           { id: 'bb4', nome: 'Corte Kids (até 10 anos)', preco: 35, descricao: 'Paciência e estilo para os pequenos', duracao: '40 min' },
         ]
@@ -60,7 +60,7 @@ export const EMPRESAS = [
     corSecundaria: '#facc15',
     corTerciaria: '#fff7ed',
     heroImage: '/images/dani-lanches.jpg',
-    slogan: 'O lanche mais suculento da região!',
+    slogan: 'Hambúrgueres, combos e acompanhamentos.',
     endereco: 'Av. Central, 456 — Jardim das Flores',
     horarioFuncionamento: 'Ter a Dom · 18h às 23h',
     taxaEntrega: 5,
@@ -117,7 +117,7 @@ export const EMPRESAS = [
     corSecundaria: '#10b981',
     corTerciaria: '#eff6ff',
     heroImage: '/images/mundo-vet.jpg',
-    slogan: 'Cuidado completo para o seu melhor amigo.',
+    slogan: 'Serviços veterinários e cuidados para pets.',
     endereco: 'Rua dos Bichinhos, 789 — Vila Animal',
     horarioFuncionamento: 'Seg a Sáb · 08h às 19h',
     horarios: ['08:00','08:40','09:20','10:00','10:40','11:20','13:00','13:40','14:20','15:00','15:40','16:20','17:00','17:40','18:20'],
