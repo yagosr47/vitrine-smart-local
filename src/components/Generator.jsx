@@ -9,14 +9,41 @@ const OPTIONS = [
   { id:'estetica', name:'Estética', emoji:'✨', desc:'Serviços e agenda' },
   { id:'petshop', name:'Pet Shop', emoji:'🐾', desc:'Cuidados e consultas' },
 ]
-const PALETTES = ['#111827','#dc2626','#d4a017','#2563eb','#10b981','#9333ea','#ec4899','#f97316']
+const PALETTES = ['#000000','#1f2937','#6b7280','#ffffff','#dc2626','#d4a017','#2563eb','#10b981','#9333ea','#f97316']
 const PREVIEW_IMAGES = { barbearia:'/images/brooklyn-barber.jpg', lanchonete:'/images/dani-lanches.jpg', estetica:'/images/estetica-studio.jpg', petshop:'/images/mundo-vet.jpg' }
+
+function contrastText(hex = '#ffffff') {
+  const value = String(hex).replace('#', '')
+  if (!/^[\da-f]{6}$/i.test(value)) return '#111827'
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(value.slice(i, i + 2), 16))
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58 ? '#111827' : '#ffffff'
+}
+
+function ColorPickerControl({ label, value, onChange }) {
+  return <div>
+    <span className="mb-2 block text-[13px] font-bold text-gray-700">{label}</span>
+    <div className="rounded-2xl border border-gray-200 bg-gray-50/80 p-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <label className="relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 border-white shadow-md ring-1 ring-gray-200" style={{ backgroundColor: value }} title={`Escolher ${label.toLowerCase()} personalizada`}>
+          <input type="color" value={value} onChange={e => onChange(e.target.value)} aria-label={`Escolher ${label.toLowerCase()} personalizada`} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+        </label>
+        <span className="min-w-0 flex-1"><b className="block truncate text-[12px] font-bold text-gray-700">Personalizada</b><small className="block text-[10px] text-gray-400">Toque no quadrado para alterar</small></span>
+        <code className="shrink-0 rounded-lg border border-gray-200 bg-white px-2 py-1.5 font-mono text-[11px] font-bold uppercase text-gray-600">{value}</code>
+      </div>
+      <div className="mt-3 grid grid-cols-5 gap-2" role="group" aria-label={`Paleta de ${label.toLowerCase()}`}>
+        {PALETTES.map(c => <button key={c} type="button" title={`Usar cor ${c}`} aria-label={`Selecionar cor ${c}`} aria-pressed={value.toLowerCase() === c.toLowerCase()} onClick={() => onChange(c)} className={`grid h-9 min-w-0 place-items-center rounded-xl border bg-white transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${value.toLowerCase() === c.toLowerCase() ? 'border-gray-500 ring-2 ring-gray-900/15 ring-offset-1' : 'border-gray-200'}`}><span className="h-6 w-6 rounded-full border border-black/10" style={{ backgroundColor: c }} /></button>)}
+      </div>
+    </div>
+  </div>
+}
 
 export default function Generator() {
   const [nome, setNome] = useState('')
   const [nicho, setNicho] = useState('barbearia')
   const [whatsapp, setWhatsapp] = useState('')
   const [cor, setCor] = useState('#d4a017')
+  const [corSecundaria, setCorSecundaria] = useState('#1f2937')
+  const [corTerciaria, setCorTerciaria] = useState('#f3f4f6')
   const [items, setItems] = useState([{nome:'', preco:''}])
   const [link, setLink] = useState('')
   const [copied, setCopied] = useState(false)
@@ -31,6 +58,7 @@ export default function Generator() {
     if (!nome.trim() || onlyDigits(whatsapp).length < 10 || !items.some(i => i.nome.trim() && Number(i.preco) >= 0)) return
     const payload = {
       nome: nome.trim(), nicho, whatsapp: onlyDigits(whatsapp), corPrincipal: cor,
+      corSecundaria, corTerciaria,
       heroImage: { barbearia: '/images/brooklyn-barber.jpg', lanchonete: '/images/dani-lanches.jpg', estetica: '/images/estetica-studio.jpg', petshop: '/images/mundo-vet.jpg' }[nicho],
       slogan: `Bem-vindo à ${nome.trim()}!`,
       endereco: 'Atendimento com hora marcada',
@@ -65,7 +93,7 @@ export default function Generator() {
     window.open(buildWhatsAppUrl(whatsapp, message), '_blank', 'noopener,noreferrer')
   }
 
-  return <div className="min-h-dvh bg-[#f7f7f5]">
+  return <div className="dark-platform min-h-dvh bg-[#f7f7f5]">
     <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5 sm:px-8"><a href="/" className="flex items-center gap-2 text-[14px] font-bold text-gray-600 hover:text-black"><ArrowLeft size={17}/> Voltar</a><a href="/" className="font-display text-[16px] font-extrabold">vitrine<span className="text-emerald-600">.</span></a><span className="w-16"/></header>
     <main className="mx-auto max-w-5xl px-5 pb-16 pt-5 sm:px-8 sm:pt-10">
       <div className="mx-auto max-w-2xl text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gray-950 text-emerald-300"><WandSparkles size={22}/></span><p className="mt-4 text-[11px] font-extrabold uppercase tracking-[.18em] text-emerald-700">Ferramenta interna · sem cadastro</p><h1 className="font-display mt-2 text-[34px] font-extrabold tracking-[-.045em] sm:text-[44px]">Gerador rápido de vitrine</h1><p className="mx-auto mt-3 max-w-lg text-[15px] leading-6 text-gray-500">Personalize a demonstração e gere um link único para enviar ao cliente. Os dados vão codificados no próprio link.</p></div>
@@ -75,20 +103,10 @@ export default function Generator() {
           <label className="sm:col-span-2"><span className={label}>Nome da empresa</span><input className={input} value={nome} onChange={e=>setNome(e.target.value)} placeholder="Ex.: Studio Bela Forma" required /></label>
           <div className="sm:col-span-2"><span className={label}>Qual é o nicho?</span><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{OPTIONS.map(o=><button type="button" onClick={()=>setNicho(o.id)} key={o.id} className={`rounded-2xl border p-3 text-left transition ${nicho===o.id?'border-gray-950 bg-gray-950 text-white shadow-md':'border-gray-200 hover:border-gray-400'}`}><span className="text-xl">{o.emoji}</span><b className="mt-2 block text-[13px]">{o.name}</b><small className={`mt-0.5 block text-[10px] ${nicho===o.id?'text-white/60':'text-gray-400'}`}>{o.desc}</small></button>)}</div></div>
           <label><span className={label}>WhatsApp da empresa</span><input className={input} value={whatsapp} onChange={e=>setWhatsapp(maskPhone(e.target.value))} placeholder="(34) 99999-9999" inputMode="tel" required /></label>
-          <div>
-            <span className={label}>Cor principal</span>
-            <div className="rounded-2xl border border-gray-200 bg-gray-50/80 p-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <label className="relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 border-white shadow-md ring-1 ring-gray-200" style={{ backgroundColor: cor }} title="Escolher uma cor personalizada">
-                  <input type="color" value={cor} onChange={e => setCor(e.target.value)} aria-label="Escolher uma cor personalizada" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-                </label>
-                <span className="min-w-0 flex-1"><b className="block truncate text-[12px] font-bold text-gray-700">Personalizada</b><small className="block text-[10px] text-gray-400">Toque no quadrado para alterar</small></span>
-                <code className="shrink-0 rounded-lg border border-gray-200 bg-white px-2 py-1.5 font-mono text-[11px] font-bold uppercase text-gray-600">{cor}</code>
-              </div>
-              <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Paletas de cores rápidas">
-                {PALETTES.map(c => <button key={c} type="button" title={`Usar cor ${c}`} aria-label={`Selecionar cor ${c}`} aria-pressed={cor.toLowerCase() === c.toLowerCase()} onClick={() => setCor(c)} className={`grid h-10 min-w-0 place-items-center rounded-xl border bg-white transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${cor.toLowerCase() === c.toLowerCase() ? 'border-gray-500 ring-2 ring-gray-900/15 ring-offset-1' : 'border-gray-200'}`}><span className="h-6 w-6 rounded-full border border-black/10" style={{ backgroundColor: c }} /></button>)}
-              </div>
-            </div>
+          <ColorPickerControl label="Cor principal" value={cor} onChange={setCor} />
+          <div className="sm:col-span-2 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <ColorPickerControl label="Cor secundária" value={corSecundaria} onChange={setCorSecundaria} />
+            <ColorPickerControl label="Cor terciária" value={corTerciaria} onChange={setCorTerciaria} />
           </div>
         </div>
         <div className="mt-7 border-t border-gray-100 pt-6"><div className="flex items-center justify-between"><div><h2 className="font-display text-[16px] font-extrabold">{agendamento?'Serviços':'Itens do catálogo'}</h2><p className="mt-0.5 text-[12px] text-gray-500">Adicione o que o cliente poderá {agendamento?'agendar':'pedir'}.</p></div><span className="rounded-full bg-gray-100 px-3 py-1 text-[11px] font-bold text-gray-500">{items.length} {items.length===1?'item':'itens'}</span></div>
@@ -100,8 +118,8 @@ export default function Generator() {
       <aside className="animate-rise w-full lg:sticky lg:top-24" aria-label="Prévia da vitrine">
         <div className="mb-3 flex items-center justify-between px-1"><div><p className="text-[11px] font-extrabold uppercase tracking-[.15em] text-gray-400">Prévia em tempo real</p><p className="mt-0.5 text-[12px] text-gray-500">Assim o cliente verá sua vitrine</p></div><span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"/> AO VIVO</span></div>
         <div className="overflow-hidden rounded-[1.7rem] border border-gray-200 bg-white shadow-[0_24px_70px_-35px_rgba(0,0,0,.28)]">
-          <div className="relative h-48 overflow-hidden sm:h-56" style={{ backgroundColor: cor }}><img src={PREVIEW_IMAGES[nicho]} alt="Prévia visual da vitrine" className="h-full w-full object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10"/><div className="absolute inset-x-0 bottom-0 p-5 text-white"><span className="rounded-full border border-white/20 bg-white/15 px-2.5 py-1 text-[10px] font-bold backdrop-blur">{NICHOS[nicho].label}</span><h2 className="font-display mt-2 truncate text-[25px] font-extrabold">{nome.trim() || 'Sua empresa'}</h2><p className="mt-1 text-[12px] text-white/80">{agendamento ? 'Agende seu horário com facilidade' : 'Peça agora, direto pelo WhatsApp'}</p></div></div>
-          <div className="p-4 sm:p-5"><div className="flex items-center justify-between"><h3 className="font-display text-[15px] font-extrabold">{agendamento ? 'Serviços em destaque' : 'Mais pedidos'}</h3><span className="text-[11px] font-semibold text-gray-400">{previewItems.length} {previewItems.length === 1 ? 'opção' : 'opções'}</span></div><div className="mt-3 space-y-2">{previewItems.length ? previewItems.map((item,index)=><div key={`${item.nome}-${index}`} className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 px-3 py-2.5"><span className="min-w-0 truncate text-[12px] font-semibold text-gray-700">{item.nome}</span><span className="shrink-0 text-[12px] font-extrabold" style={{color:cor}}>{item.preco ? BRL(item.preco) : 'Consulte'}</span></div>) : <div className="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-[12px] text-gray-400">Seus serviços e produtos aparecerão aqui</div>}</div><div className="mt-4 flex items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold text-white shadow-sm" style={{backgroundColor:'#25d366'}}><MessageCircle size={16}/>{agendamento ? 'Agendar pelo WhatsApp' : 'Fazer pedido pelo WhatsApp'}</div></div>
+          <div className="relative h-48 overflow-hidden sm:h-56" style={{ backgroundColor: corSecundaria }}><img src={PREVIEW_IMAGES[nicho]} alt="Prévia visual da vitrine" className="h-full w-full object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10"/><div className="absolute inset-x-0 bottom-0 p-5 text-white"><span style={{ backgroundColor: cor, color: contrastText(cor) }} className="rounded-full px-2.5 py-1 text-[10px] font-extrabold">{NICHOS[nicho].label}</span><h2 className="font-display mt-2 truncate text-[25px] font-extrabold">{nome.trim() || 'Sua empresa'}</h2><p className="mt-1 text-[12px] text-white/80">{agendamento ? 'Agende seu horário com facilidade' : 'Peça agora, direto pelo WhatsApp'}</p></div></div>
+          <div className="p-4 sm:p-5" style={{ backgroundColor: corTerciaria, color: contrastText(corTerciaria) }}><div className="flex items-center justify-between"><h3 className="font-display text-[15px] font-extrabold">{agendamento ? 'Serviços em destaque' : 'Mais pedidos'}</h3><span className="text-[11px] font-semibold text-gray-400">{previewItems.length} {previewItems.length === 1 ? 'opção' : 'opções'}</span></div><div className="mt-3 space-y-2">{previewItems.length ? previewItems.map((item,index)=><div key={`${item.nome}-${index}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5" style={{ backgroundColor: contrastText(corTerciaria) === '#111827' ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.12)' }}><span className="min-w-0 truncate text-[12px] font-semibold">{item.nome}</span><span className="shrink-0 rounded-md px-2 py-1 text-[11px] font-extrabold" style={{ backgroundColor: cor, color: contrastText(cor) }}>{item.preco ? BRL(item.preco) : 'Consulte'}</span></div>) : <div className="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-[12px] text-gray-400">Seus serviços e produtos aparecerão aqui</div>}</div><div className="mt-4 flex items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold shadow-sm" style={{ backgroundColor: cor, color: contrastText(cor) }}><MessageCircle size={16}/>{agendamento ? 'Agendar pelo WhatsApp' : 'Fazer pedido pelo WhatsApp'}</div></div>
         </div>
         <div className="mt-3 flex items-start gap-2 rounded-2xl border border-gray-200 bg-white/80 p-3.5"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700"><Check size={15}/></span><p className="text-[11px] leading-5 text-gray-500"><b className="text-gray-700">Sem complicação:</b> seu cliente abre o link, escolhe e conclui o atendimento no WhatsApp.</p></div>
       </aside>

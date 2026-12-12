@@ -10,7 +10,7 @@ export default function Home() {
   const [demoFilter, setDemoFilter] = useState('todos')
   const empresasVisiveis = EMPRESAS.filter(e => demoFilter === 'todos' || NICHOS[e.nicho]?.tipo === demoFilter)
   return (
-    <div className="min-h-dvh overflow-hidden bg-[#f7f7f5] text-gray-950">
+    <div className="dark-platform min-h-dvh overflow-hidden bg-[#f7f7f5] text-gray-950">
       <header className="sticky top-0 z-30 border-b border-gray-200/70 bg-[#f7f7f5]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
         <a href="/" className="flex items-center gap-2.5">

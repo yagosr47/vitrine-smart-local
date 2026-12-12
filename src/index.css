@@ -49,6 +49,56 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
 
+/* Tema noturno da plataforma; as vitrines de cada negócio usam suas próprias cores. */
+.dark-platform {
+  min-height: 100dvh;
+  color: #f4f4f5;
+  background-color: #09090b !important;
+  background-image: radial-gradient(ellipse at 18% 0%, rgba(39, 39, 42, .42), transparent 34%), linear-gradient(180deg, #0b0b0d 0%, #09090b 100%);
+}
+.dark-platform [class~="bg-[#f7f7f5]"] { background-color: #09090b; }
+.dark-platform [class~="bg-[#f7f7f5]/90"] { background-color: rgb(12 12 14 / .94); }
+.dark-platform [class~="bg-white"] { background-color: #18181b; }
+.dark-platform [class~="bg-white/70"] { background-color: rgb(24 24 27 / .78); }
+.dark-platform [class~="bg-white/75"] { background-color: rgb(24 24 27 / .82); }
+.dark-platform [class~="bg-white/80"] { background-color: rgb(24 24 27 / .86); }
+.dark-platform [class~="bg-white/90"] { background-color: rgb(18 18 20 / .94); }
+.dark-platform [class~="bg-gray-50"] { background-color: #111113; }
+.dark-platform [class~="bg-gray-100"] { background-color: #27272a; }
+.dark-platform [class~="bg-emerald-50"] { background-color: #082317; }
+.dark-platform [class~="bg-emerald-100"] { background-color: #103522; }
+.dark-platform [class~="bg-amber-50"] { background-color: #2a1e0c; }
+.dark-platform [class~="bg-amber-100"] { background-color: #39280d; }
+.dark-platform [class~="bg-blue-50"] { background-color: #101d32; }
+.dark-platform [class~="bg-red-50"] { background-color: #321417; }
+.dark-platform [class~="text-gray-950"],
+.dark-platform [class~="text-gray-800"],
+.dark-platform [class~="text-gray-700"] { color: #f4f4f5; }
+.dark-platform [class~="text-gray-600"] { color: #d4d4d8; }
+.dark-platform [class~="text-gray-500"] { color: #a1a1aa; }
+.dark-platform [class~="text-gray-400"] { color: #85858f; }
+.dark-platform [class~="text-emerald-900/70"] { color: #a7f3d0; }
+.dark-platform [class~="text-emerald-900/55"] { color: #86efac; }
+.dark-platform [class~="text-emerald-800"] { color: #a7f3d0; }
+.dark-platform [class~="text-emerald-700"] { color: #6ee7b7; }
+.dark-platform [class~="text-amber-700"] { color: #fcd34d; }
+.dark-platform [class~="text-blue-700"] { color: #93c5fd; }
+.dark-platform [class~="border-gray-100"],
+.dark-platform [class~="border-gray-200"] { border-color: #303036; }
+.dark-platform [class~="border-emerald-200"] { border-color: #14532d; }
+.dark-platform [class~="border-blue-200"] { border-color: #1e3a5f; }
+.dark-platform [class~="border-amber-200"] { border-color: #713f12; }
+.dark-platform input:not([type="color"]),
+.dark-platform textarea {
+  background-color: #111113;
+  color: #f4f4f5;
+  border-color: #37373d;
+}
+.dark-platform input::placeholder,
+.dark-platform textarea::placeholder { color: #71717a; }
+.dark-platform select { color-scheme: dark; }
+.dark-platform select option { background: #18181b; color: #f4f4f5; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
