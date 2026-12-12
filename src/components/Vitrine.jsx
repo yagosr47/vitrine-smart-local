@@ -11,10 +11,20 @@ function initials(nome) {
   return nome.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()
 }
 
+function contrastText(hex = '#ffffff') {
+  const value = String(hex).replace('#', '')
+  if (!/^[\da-f]{6}$/i.test(value)) return '#111827'
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(value.slice(i, i + 2), 16))
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  return luminance > 0.58 ? '#111827' : '#ffffff'
+}
+
 export default function Vitrine({ empresa }) {
   const nicho = NICHOS[empresa.nicho] || NICHOS.loja
   const isAgendamento = nicho.tipo === 'agendamento'
   const brand = empresa.corPrincipal || '#111827'
+  const secondary = empresa.corSecundaria || '#111827'
+  const tertiary = empresa.corTerciaria || '#fafafa'
   const disabled = loadDisabled()[empresa.slug] || { items: [], horarios: [] }
   const disabledItems = new Set(disabled.items || [])
   const disabledSlots = new Set(disabled.horarios || [])
@@ -136,9 +146,9 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
   const labelCls = "mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-gray-700"
 
   return (
-    <div className="min-h-dvh bg-[#fafafa] pb-32" style={{ '--brand': brand }}>
+    <div className="min-h-dvh pb-32" style={{ '--brand': brand, '--brand-soft': tertiary, backgroundColor: tertiary }}>
       {/* ── HERO ── */}
-      <header className="relative isolate overflow-hidden" style={{ backgroundColor: empresa.corSecundaria || '#111827' }}>
+      <header className="relative isolate overflow-hidden" style={{ backgroundColor: secondary }}>
         {empresa.heroImage && <img src={empresa.heroImage} alt={`${empresa.nome} — imagem de apresentação`} className="absolute inset-0 h-full w-full object-cover object-center" fetchPriority="high" />}
         <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/25" />
         <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-25 blur-3xl" style={{ background: brand }} />
@@ -203,8 +213,9 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
                       const active = selected.includes(item.id)
                       return (
                         <button key={item.id} disabled={off} onClick={() => toggleService(item.id)}
-                          className={`flex w-full items-center gap-3 rounded-2xl border bg-white p-4 text-left transition active:scale-[0.99] ${off ? 'opacity-40' : ''} ${active ? 'border-gray-900 shadow-md ring-2 ring-gray-900/10' : 'border-gray-100 shadow-sm'}`}>
-                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${active ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 text-transparent'}`}>
+                          style={active ? { borderColor: brand, boxShadow: `0 0 0 2px ${brand}20` } : undefined}
+                          className={`flex w-full items-center gap-3 rounded-2xl border bg-white p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] ${off ? 'opacity-40' : ''} ${active ? 'shadow-md' : 'border-gray-100 shadow-sm'}`}>
+                          <span style={active ? { borderColor: brand, backgroundColor: brand, color: contrastText(brand) } : undefined} className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${active ? '' : 'border-gray-300 text-transparent'}`}>
                             <Check size={14} strokeWidth={3} />
                           </span>
                           <span className="min-w-0 flex-1">
