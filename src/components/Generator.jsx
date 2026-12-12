@@ -139,7 +139,7 @@ export default function Generator() {
               <button type="button" onClick={()=>setItems(old=>old.length>1?old.filter((_,j)=>j!==i):old)} className="grid h-[50px] w-9 shrink-0 place-items-center rounded-xl text-gray-400 transition hover:bg-red-50 hover:text-red-500" aria-label="Remover item"><Trash2 size={16}/></button>
             </div>
             <div className="mt-3">
-              <div className="flex items-baseline justify-between gap-2"><span className="text-[11px] font-bold text-gray-600">Imagem de referência</span><span className="text-[10px] font-semibold text-gray-400">{imagensAtivas.length} opções · toque para escolher</span></div>
+              <div className="flex items-baseline justify-between gap-2"><span className="text-[11px] font-bold text-gray-600">{agendamento ? 'Imagem de referência do serviço' : 'Imagem de referência do item'}</span><span className="text-[10px] font-semibold text-gray-400">{imagensAtivas.length} opções · {imagensAtivas.find(ref=>ref.src===(item.imagem||imagensAtivas[0].src))?.nome || imagensAtivas[0].nome}</span></div>
               <div className="mt-1.5 grid grid-cols-2 gap-1.5 min-[420px]:grid-cols-3" role="group" aria-label={`Imagens de referência para ${item.nome || `item ${i + 1}`}`}>{imagensAtivas.map(ref => {
                 const active = (item.imagem || imagensAtivas[0].src) === ref.src
                 return <button key={ref.id} type="button" title={ref.nome} aria-label={`Usar imagem ${ref.nome}`} aria-pressed={active} onClick={()=>setItems(old=>old.map((x,j)=>j===i?{...x,imagem:ref.src}:x))} className={`overflow-hidden rounded-lg border bg-white text-left transition ${active ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-gray-200 hover:border-gray-400'}`}>
