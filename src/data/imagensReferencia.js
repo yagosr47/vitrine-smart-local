@@ -1,6 +1,6 @@
 // Referências visuais locais por segmento. Os arquivos ficam em /public/images
 // e podem ser usados como capa da vitrine ou imagem de cada serviço/produto.
-// Cada nicho tem pelo menos 3 opções; barbearia e lanchonete já contam com 6.
+// Cada nicho tem entre 4 e 6 opções de imagem.
 export const IMAGENS_REFERENCIA = {
   barbearia: [
     { id: 'barber-fade', nome: 'Corte degradê', src: '/images/corte-degrade.jpg' },
@@ -35,16 +35,25 @@ export const IMAGENS_REFERENCIA = {
     { id: 'cafe-latte', nome: 'Café com latte art', src: '/images/cafe-latte.jpg' },
     { id: 'cafe-espresso', nome: 'Espresso', src: '/images/cafe-espresso.jpg' },
     { id: 'cafe-croissant', nome: 'Café e croissant', src: '/images/cafe-croissant.jpg' },
+    { id: 'cafe-cappuccino', nome: 'Latte art ao vivo', src: '/images/cafe-cappuccino.jpg' },
+    { id: 'cafe-bolo', nome: 'Fatia de bolo', src: '/images/cafe-fatia-bolo.jpg' },
+    { id: 'cafe-ambiente', nome: 'Ambiente da cafeteria', src: '/images/cafe-ambiente.jpg' },
   ],
   pizzaria: [
     { id: 'pizza-classica', nome: 'Pizza artesanal', src: '/images/pizza-artesanal.jpg' },
     { id: 'pizza-pepperoni', nome: 'Pizza de pepperoni', src: '/images/pizza-pepperoni.jpg' },
     { id: 'pizza-calzone', nome: 'Calzone', src: '/images/pizza-calzone.jpg' },
+    { id: 'pizza-marguerita', nome: 'Marguerita', src: '/images/pizza-marguerita.jpg' },
+    { id: 'pizza-forno', nome: 'Forno a lenha', src: '/images/pizza-forno.jpg' },
+    { id: 'pizza-bebida', nome: 'Pizza e bebida', src: '/images/pizza-bebida.jpg' },
   ],
   salao: [
     { id: 'salao-corte', nome: 'Corte e estilo', src: '/images/salao-corte.jpg' },
     { id: 'salao-cor', nome: 'Coloração e balayage', src: '/images/salao-coloracao.jpg' },
     { id: 'salao-escova', nome: 'Escova e finalização', src: '/images/salao-escova.jpg' },
+    { id: 'salao-finalizacao', nome: 'Resultado final', src: '/images/salao-finalizacao.jpg' },
+    { id: 'salao-tratamento', nome: 'Hidratação no lavatório', src: '/images/salao-tratamento.jpg' },
+    { id: 'salao-ambiente', nome: 'Ambiente do salão', src: '/images/salao-ambiente.jpg' },
   ],
   clinica: [
     { id: 'clinica-consulta', nome: 'Consulta clínica', src: '/images/clinica-consulta.jpg' },

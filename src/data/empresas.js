@@ -36,7 +36,7 @@ export const EMPRESAS = [
         itens: [
           { id: 'bb1', nome: 'Corte Degradê (Fade)', preco: 45, descricao: 'Degradê navalhado + finalização', duracao: '40 min', imagem: '/images/corte-degrade.jpg' },
           { id: 'bb2', nome: 'Corte Social', preco: 40, descricao: 'Tesoura e máquina com acabamento alinhado', duracao: '40 min', imagem: '/images/barber-ambiente.jpg' },
-          { id: 'bb3', nome: 'Corte + Pigmentação', preco: 65, descricao: 'Corte completo com pigmentação', duracao: '60 min' },
+          { id: 'bb3', nome: 'Corte + Pigmentação', preco: 65, descricao: 'Corte completo com pigmentação', duracao: '60 min', imagem: '/images/barber-sobrancelha.jpg' },
           { id: 'bb4', nome: 'Corte Kids (até 10 anos)', preco: 35, descricao: 'Paciência e estilo para os pequenos', duracao: '40 min' },
         ]
       },
