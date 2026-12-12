@@ -215,8 +215,11 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
                         <button key={item.id} disabled={off} onClick={() => toggleService(item.id)}
                           style={active ? { borderColor: brand, boxShadow: `0 0 0 2px ${brand}20` } : undefined}
                           className={`flex w-full items-center gap-3 rounded-2xl border bg-white p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] ${off ? 'opacity-40' : ''} ${active ? 'shadow-md' : 'border-gray-100 shadow-sm'}`}>
-                          <span style={active ? { borderColor: brand, backgroundColor: brand, color: contrastText(brand) } : undefined} className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${active ? '' : 'border-gray-300 text-transparent'}`}>
-                            <Check size={14} strokeWidth={3} />
+                          <span className={`relative grid shrink-0 place-items-center overflow-hidden transition ${item.imagem ? 'h-12 w-12 rounded-xl bg-gray-100' : 'h-6 w-6 rounded-full border-2'}`}>
+                            {item.imagem && <img src={item.imagem} alt={`Referência visual: ${item.nome}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                            <span style={active ? { borderColor: brand, backgroundColor: brand, color: contrastText(brand) } : undefined} className={`relative z-10 grid h-5 w-5 place-items-center rounded-full border-2 shadow-sm transition ${active ? '' : 'border-gray-300 bg-white/90 text-transparent'}`}>
+                              <Check size={12} strokeWidth={3} />
+                            </span>
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-[15px] font-semibold leading-snug">{item.nome} {off && <span className="ml-1 text-[11px] font-bold text-red-500">INDISPONÍVEL</span>}</span>
@@ -302,7 +305,7 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
                     const q = cart[item.id] || 0
                     return (
                       <div key={item.id} className={`flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm ${off ? 'opacity-40' : ''}`}>
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gray-50 text-2xl">{item.emoji || '🍽️'}</span>
+                        <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-gray-50 text-2xl">{item.imagem ? <img src={item.imagem} alt={`Imagem de ${item.nome}`} loading="lazy" className="h-full w-full object-cover" /> : item.emoji || '🍽️'}</span>
                         <div className="min-w-0 flex-1">
                           <p className="text-[15px] font-semibold leading-snug">{item.nome} {off && <span className="text-[11px] font-bold text-red-500">ESGOTADO</span>}</p>
                           <p className="mt-0.5 line-clamp-2 text-[13px] text-gray-500">{item.descricao}</p>
@@ -348,7 +351,7 @@ ${linhas}${adics ? `\n\n➕ *Adicionais:*\n${adics}` : ''}
 
                   {cartLines.map(({ item, qty }) => (
                     <div key={item.id} className="flex items-center gap-3 border-b border-gray-50 py-3">
-                      <span className="text-xl">{item.emoji || '🍽️'}</span>
+                      <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-gray-50 text-xl">{item.imagem ? <img src={item.imagem} alt="" loading="lazy" className="h-full w-full object-cover" /> : item.emoji || '🍽️'}</span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[14.5px] font-semibold">{item.nome}</p>
                         <p className="text-[13px] text-gray-500">{BRL(item.preco)} cada</p>
